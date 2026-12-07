@@ -1,7 +1,7 @@
 import axios from 'axios';
 import deviceService from './deviceService';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 class AuthService {
     async login(email, password, rememberMe = false, rememberDevice = false) {

@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest';
 import { getRelativeTime, formatDate } from './dateUtils';
 
 describe('getRelativeTime', () => {

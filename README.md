@@ -12,9 +12,9 @@ The original project scope is in `ScopeDocument_*.docx`.
 
 ## Tech stack
 
-- **Client:** React 18 (Create React App), React Router 7, Tailwind CSS + MUI, Framer Motion, Chart.js, Axios
+- **Client:** React 18 + Vite, React Router 7, Tailwind CSS + MUI, Framer Motion, Chart.js, Axios
 - **Server:** Node.js 18+, Express 4, Mongoose 8, JWT auth, bcrypt, Nodemailer, Multer, Google Gemini, Helmet, express-rate-limit
-- **Tests:** Jest + Supertest (server), Jest + Testing Library (client)
+- **Tests:** Jest + Supertest (server), Vitest (client)
 
 ## Quick start
 
@@ -35,7 +35,7 @@ npm run dev                 # http://localhost:5000/api
 cd client
 npm install
 cp .env.example .env
-npm start                   # http://localhost:3000
+npm run dev                 # http://localhost:3000
 ```
 
 Only `JWT_SECRET` and `MONGODB_URI` are required. Every other setting is optional. When one is missing, the server logs a warning at startup and only the matching feature is affected:
@@ -66,8 +66,8 @@ These accounts are for local development only. `npm run seed` refuses to run whe
 | server | `npm test` | Run the API test suite (no database needed) |
 | server | `npm run seed` | Load all demo data in dependency order |
 | server | `npm run add-test-*`, `npm run seed:discounts` | Load one kind of demo data |
-| client | `npm start` / `npm run build` | Dev server / production build |
-| client | `npm test` | Client unit tests |
+| client | `npm run dev` / `npm run build` / `npm run preview` | Vite dev server / production build (to `build/`) / serve the build |
+| client | `npm test` / `npm run lint` | Unit tests (Vitest) / ESLint with zero warnings allowed |
 
 ## Project structure
 
@@ -126,18 +126,17 @@ cd server && npm test     # 45 API tests: auth, roles, ownership, payments, inpu
 cd client && npm test
 ```
 
-The server tests stub the Mongoose models, so they need no database. GitHub Actions (`.github/workflows/ci.yml`) runs the server tests, a production-dependency audit, the client tests and a client build in `CI=true` mode on every push and pull request.
+The server tests stub the Mongoose models, so they need no database. GitHub Actions (`.github/workflows/ci.yml`) runs the server tests, client lint, client tests, the client build and production-dependency audits for both apps on every push and pull request.
 
 ## Deployment
 
 **API (Railway / Render / Fly.io):** set the root directory to `server`, the start command to `npm start`, and set `NODE_ENV=production`, `JWT_SECRET` (32+ characters, enforced in production), `MONGODB_URI` and `FRONTEND_URL` (your client URL; comma-separate several). The app trusts one proxy hop for correct client IPs.
 
-**Client (Vercel / Netlify):** set the root directory to `client`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to `https://<your-api>/api`. The build passes with `CI=true`, which these hosts set and which turns lint warnings into errors. Configure the host to rewrite all paths to `index.html` so client-side routes load.
+**Client (Vercel / Netlify):** set the root directory to `client`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to `https://<your-api>/api` (the `REACT_APP_` prefix is kept for compatibility; `VITE_` also works). Environment variables are read at build time. Configure the host to rewrite all paths to `index.html` so client-side routes load.
 
 ## Known limitations and roadmap
 
 - **Payments are simulated.** No payment gateway is integrated. `PAYMENT_SIMULATED_FAILURE_RATE` controls random failures.
-- **Create React App is deprecated.** All remaining `npm audit` findings in `client/` come from `react-scripts`. Migrating the client to Vite is the recommended next step.
 - **No end-to-end tests yet.** Integration tests against a real MongoDB (for example, a `mongo` service container in CI) and browser tests would be the next layer.
 - The Gemini integration uses `@google/generative-ai`. Google now recommends the newer `@google/genai` SDK.
 - Uploaded order documents are stored on local disk (`server/uploads`). Use object storage for multi-instance deployments.
