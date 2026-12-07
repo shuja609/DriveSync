@@ -1,342 +1,143 @@
-# DriveSync - Vehicle Management System
+# DriveSync — Vehicle Dealership Platform
 
-## Project Overview
+DriveSync is a MERN (MongoDB, Express, React, Node.js) web app for a car dealership. It has three roles:
 
-DriveSync is a comprehensive vehicle management system built with the MERN stack (MongoDB, Express.js, React.js, Node.js). It provides a robust platform for managing vehicle inventory, sales, customer interactions, and business operations.
+| Role | What they can do |
+|------|------------------|
+| **Customer** (`user`) | Browse the showroom, view vehicle details, book test drives and reservations, send inquiries, place orders and make (simulated) payments, write reviews, save cars, send feedback, manage their profile, chat with the AI assistant |
+| **Sales** (`sales`) | Sales dashboard: customers and interactions, quotations, inquiries, orders, discounts, feedback |
+| **Admin** (`admin`) | Everything sales can do, plus users and roles, vehicle inventory, orders and transactions, content (videos), analytics with CSV/PDF export |
 
-### Core Features
-- Vehicle Inventory Management
-- Sales and Order Processing
-- Customer Relationship Management
-- Discount and Offer Management
-- Seller Inquiry Management
-- Feedback and Review System
-- Advanced Analytics Dashboard
-- User Authentication and Authorization
-- Profile Management System
+The original project scope is in `ScopeDocument_*.docx`.
 
-### Technologies Used
-- **Frontend**:
-  - React.js
-  - Tailwind CSS
-  - Material-UI Components
-  - Chart.js for Analytics
-  - Framer Motion for Animations
-  - React Router for Navigation
-  - Axios for API Communication
+## Tech stack
 
-- **Backend**:
-  - Node.js
-  - Express.js
-  - MongoDB with Mongoose
-  - JWT Authentication
-  - Multer for File Uploads
-  - Passport.js for Social Auth
+- **Client:** React 18 (Create React App), React Router 7, Tailwind CSS + MUI, Framer Motion, Chart.js, Axios
+- **Server:** Node.js 18+, Express 4, Mongoose 8, JWT auth, bcrypt, Nodemailer, Multer, Google Gemini, Helmet, express-rate-limit
+- **Tests:** Jest + Supertest (server), Jest + Testing Library (client)
 
-## Directory Structure
+## Quick start
 
-```
-project-root/
-├── client/                 # Frontend React Application
-│   ├── public/            # Static files
-│   └── src/
-│       ├── components/    # React components
-│       │   ├── admin/    # Admin dashboard components
-│       │   ├── auth/     # Authentication components
-│       │   ├── common/   # Reusable components
-│       │   ├── layout/   # Layout components
-│       │   ├── profile/  # Profile management
-│       │   └── seller/   # Seller dashboard components
-│       ├── context/      # React context providers
-│       ├── services/     # API service integrations
-│       └── utils/        # Utility functions
-│
-├── server/                # Backend Node.js Application
-│   ├── src/
-│   │   ├── config/      # Configuration files
-│   │   ├── controllers/ # Route controllers
-│   │   ├── middleware/  # Custom middleware
-│   │   ├── models/      # Mongoose models
-│   │   ├── routes/      # API routes
-│   │   └── utils/       # Utility functions
-│   └── uploads/         # File upload directory
-```
+Prerequisites: Node.js 18+ and a MongoDB database (local, or a free MongoDB Atlas cluster).
 
-## Setup Instructions
-
-### Prerequisites
-- Node.js (v14 or higher)
-- MongoDB (v4.4 or higher)
-- npm or yarn package manager
-
-### Installation Steps
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/shuja609/DriveSync
 cd DriveSync
-```
 
-2. Install server dependencies:
-```bash
+# 1. API server
 cd server
 npm install
-```
+cp .env.example .env        # then set JWT_SECRET and MONGODB_URI at minimum
+npm run seed                # optional: demo data (wipes the demo collections)
+npm run dev                 # http://localhost:5000/api
 
-3. Install client dependencies:
-```bash
-cd ../client
-npm install
-```
-
-4. Create environment variables:
-   - Create `.env` file in server directory with:
-```
-PORT=5000
-MONGODB_URI=your_mongodb_uri
-JWT_SECRET=your_jwt_secret
-FRONTEND_URL=http://localhost:3000
-```
-   - Create `.env` file in client directory with:
-```
-REACT_APP_API_URL=http://localhost:5000/api
-REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id
-```
-
-5. Start the development servers:
-   - For backend:
-```bash
-cd server
-npm run dev
-```
-   - For frontend:
-```bash
+# 2. Web client (new terminal)
 cd client
-npm start
+npm install
+cp .env.example .env
+npm start                   # http://localhost:3000
 ```
 
-## Server Environment Variables Guide
+Only `JWT_SECRET` and `MONGODB_URI` are required. Every other setting is optional. When one is missing, the server logs a warning at startup and only the matching feature is affected:
 
-The server requires several environment variables to be set up properly. Create a `.env` file in the server directory with the following variables:
+| Missing | Effect |
+|---------|--------|
+| `EMAIL_USER` / `EMAIL_PASSWORD` | Emails are not sent. In development the email-verification and password-reset links are printed to the server console. |
+| `GEMINI_API_KEY` | The AI chat assistant replies "not configured" (HTTP 503) |
+| `GOOGLE_CLIENT_ID` | "Sign in with Google" is disabled |
 
-### Required Variables
+See [`server/.env.example`](server/.env.example) and [`client/.env.example`](client/.env.example) for every variable.
 
-```env
-# Application
-NODE_ENV=development
-PORT=5000
-APP_NAME=DriveSync
-API_URL=http://localhost:5000/api
-FRONTEND_URL=http://localhost:3000
+### Demo accounts (after `npm run seed`)
 
-# Database
-MONGODB_URI=mongodb://localhost:27017/drivesync
-MONGODB_TEST_URI=mongodb://localhost:27017/drivesync_test
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@drivesync.com` | `Test@123` |
+| Customer | `user@drivesync.com` | `Test@123` |
+| Sales | `sales@drivesync.com` | `Sales@123` |
 
-# Authentication
-JWT_SECRET=your_jwt_secret_key
-JWT_EXPIRE=7d
-REFRESH_TOKEN_SECRET=your_refresh_token_secret
-REFRESH_TOKEN_EXPIRE=30d
+These accounts are for local development only. `npm run seed` refuses to run when `NODE_ENV=production`.
 
-# Email Configuration
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_specific_password
-EMAIL_FROM=noreply@drivesync.com
-EMAIL_FROM_NAME=DriveSync
+## Scripts
 
-# Cloud Storage (Cloudinary)
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+| Where | Command | Purpose |
+|-------|---------|---------|
+| server | `npm run dev` / `npm start` | Start the API (nodemon / node) |
+| server | `npm test` | Run the API test suite (no database needed) |
+| server | `npm run seed` | Load all demo data in dependency order |
+| server | `npm run add-test-*`, `npm run seed:discounts` | Load one kind of demo data |
+| client | `npm start` / `npm run build` | Dev server / production build |
+| client | `npm test` | Client unit tests |
 
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
+## Project structure
 
-# AI Services
-GEMINI_API_KEY=your_gemini_api_key
-
-# Payment Gateway (Optional)
-STRIPE_SECRET_KEY=your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
+```
+client/                     React app
+  src/components/           admin/, sales/, seller/, auth/, profile/, order/, pages/, ...
+  src/context/              AuthContext, ProfileSetupContext
+  src/services/             one Axios service per API area
+server/
+  app.js                    Express app (middleware, routes, JSON error handling)
+  bin/www                   Entry point: validates config, connects MongoDB, listens
+  src/config/               keys (env config), db, auth (JWT/bcrypt)
+  src/middleware/           authMiddleware (protect / adminOnly / salesOnly), sanitize
+  src/controllers/          request handlers
+  src/models/               Mongoose schemas
+  src/routes/               route modules, mounted under /api in routes/index.js
+  src/services/             mail + notification services
+  src/utils/                mailer, query helpers, pick, validators
+  src/scripts/              seed scripts
+  tests/                    Jest + Supertest API tests
 ```
 
-### Variable Descriptions
+## API overview
 
-#### Application Settings
-- `NODE_ENV`: Application environment (development/production)
-- `PORT`: Server port number
-- `APP_NAME`: Application name
-- `API_URL`: Backend API URL
-- `FRONTEND_URL`: Frontend application URL
+Every route is under `/api`. "Auth" means a `Authorization: Bearer <token>` header is required.
 
-#### Database Configuration
-- `MONGODB_URI`: Main database connection string
-- `MONGODB_TEST_URI`: Test database connection string (for running tests)
+| Prefix | Access | Purpose |
+|--------|--------|---------|
+| `/health` | public | Liveness check |
+| `/auth` | public (rate-limited) | register, login, Google login, verify email, forgot/reset password |
+| `/vehicles` | public read; admin write | Inventory (search, filters, sort, pagination) |
+| `/reviews` | public read; auth write; admin moderation | Vehicle reviews |
+| `/content/videos` | public read; admin write | Showroom videos |
+| `/profile`, `/account`, `/users/saved-cars` | auth | Profile setup, account settings, saved cars |
+| `/bookings`, `/inquiries`, `/feedback` | auth (own records); admin for lists | Customer requests |
+| `/orders`, `/payments`, `/transactions` | auth (own records); admin for lists/status | Purchases (payments are simulated) |
+| `/gemini` | auth (rate-limited) | AI assistant |
+| `/customers`, `/interactions`, `/quotations`, `/dashboard` | sales or admin | Sales CRM |
+| `/sellerInquiries`, `/sellerOrders`, `/sellerDiscounts`, `/sellerFeedback` | sales or admin | Sales management |
+| `/admin/users`, `/analytics` | admin | User and role management, analytics |
 
-#### Authentication
-- `JWT_SECRET`: Secret key for JWT token generation
-- `JWT_EXPIRE`: JWT token expiration time
-- `REFRESH_TOKEN_SECRET`: Secret for refresh token generation
-- `REFRESH_TOKEN_EXPIRE`: Refresh token expiration time
+## Security model
 
-#### Email Settings
-- `SMTP_HOST`: SMTP server host
-- `SMTP_PORT`: SMTP server port
-- `SMTP_USER`: SMTP server username
-- `SMTP_PASS`: SMTP server password
-- `EMAIL_FROM`: Default sender email address
-- `EMAIL_FROM_NAME`: Default sender name
+- **Authentication:** the JWT (HS256) carries only the user id. On every request, `protect` loads the user from MongoDB, so role changes and deactivations take effect immediately and a token for a deleted or deactivated account is rejected.
+- **Authorization:** `adminOnly` and `salesOnly` (admins also pass `salesOnly`) check the role from the database. Customer-owned records (orders, payments, bookings, feedback, transactions) are additionally checked for ownership.
+- **Input handling:** keys starting with `$` and keys containing `.` are stripped from body, query and params. Search strings are regex-escaped. Pagination is clamped. Handlers copy only allow-listed fields, so clients cannot set roles, counters or authorship.
+- **Abuse limits:** auth and AI endpoints are rate-limited, request bodies are capped at 1 MB, and uploads are limited to PDF/images up to 10 MB.
+- **Errors:** responses are always JSON, and internal error details are logged server-side, never returned to the client.
 
-#### Cloud Storage
-- `CLOUDINARY_CLOUD_NAME`: Cloudinary cloud name
-- `CLOUDINARY_API_KEY`: Cloudinary API key
-- `CLOUDINARY_API_SECRET`: Cloudinary API secret
-
-#### OAuth Configuration
-- `GOOGLE_CLIENT_ID`: Google OAuth client ID
-- `GOOGLE_CLIENT_SECRET`: Google OAuth client secret
-- `GOOGLE_CALLBACK_URL`: Google OAuth callback URL
-
-#### AI Services
-- `GEMINI_API_KEY`: Google Gemini AI API key for AI chat features
-
-#### Payment Integration (Optional)
-- `STRIPE_SECRET_KEY`: Stripe secret key
-- `STRIPE_WEBHOOK_SECRET`: Stripe webhook secret for payment notifications
-
-### Security Notes
-
-1. Never commit the `.env` file to version control
-2. Use strong, unique values for secret keys
-3. In production, use secure, randomly generated strings for JWT secrets
-4. Rotate API keys and secrets periodically
-5. Use environment-specific values for different deployments
-
-### Obtaining API Keys
-
-1. **Cloudinary**: Sign up at [cloudinary.com](https://cloudinary.com) and get credentials from your dashboard
-2. **Google OAuth**: Create a project in [Google Cloud Console](https://console.cloud.google.com) and configure OAuth credentials
-3. **Stripe**: Register at [stripe.com](https://stripe.com) and get API keys from your dashboard
-4. **Gemini AI**: Get API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-
-## API Documentation
-
-### Authentication Endpoints
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - User login
-- `POST /api/auth/forgot-password` - Password reset request
-- `GET /api/auth/verify-email/:token` - Email verification
-
-### Vehicle Management
-- `GET /api/vehicles` - Get all vehicles
-- `POST /api/vehicles` - Create new vehicle (Admin)
-- `PUT /api/vehicles/:id` - Update vehicle (Admin)
-- `DELETE /api/vehicles/:id` - Delete vehicle (Admin)
-
-### Order Management
-- `POST /api/orders` - Create new order
-- `GET /api/orders/my-orders` - Get user orders
-- `GET /api/orders/:id` - Get order details
-- `PATCH /api/orders/:id/status` - Update order status (Admin)
-
-### Sales Management
-- `GET /api/seller/inquiries` - Get all inquiries
-- `POST /api/seller/discounts` - Create new discount
-- `GET /api/seller/orders` - Get all orders
-- `GET /api/seller/feedback` - Get all feedback
-
-## Frontend Details
-
-### Key Components
-- `AdminLayout` - Admin dashboard layout
-- `SalesLayout` - Sales dashboard layout
-- `SellerDiscountManagement` - Discount management interface
-- `SellerInquiryManagement` - Inquiry handling interface
-- `SellerFeedbackManagement` - Feedback management system
-- `SellerSettings` - Seller profile settings
-
-### State Management
-- React Context API for global state
-- Local state with useState for component-level state
-- Custom hooks for reusable logic
-
-## Backend Details
-
-### Database Schema
-- User Model
-- Vehicle Model
-- Order Model
-- Discount Model
-- Inquiry Model
-- Feedback Model
-- Transaction Model
-
-### Middleware
-- Authentication middleware
-- Role-based authorization
-- Request validation
-- Error handling
-- File upload handling
+The client hides admin and sales pages from other roles, but that is for the UI only. The server enforces every rule.
 
 ## Testing
 
-### Frontend Testing
 ```bash
-cd client
-npm test
+cd server && npm test     # 45 API tests: auth, roles, ownership, payments, input hardening
+cd client && npm test
 ```
-- Uses Jest and React Testing Library
-- Component testing
-- Integration testing
-- Snapshot testing
 
-### Backend Testing
-```bash
-cd server
-npm test
-```
-- Uses Mocha and Chai
-- API endpoint testing
-- Model validation testing
-- Middleware testing
+The server tests stub the Mongoose models, so they need no database. GitHub Actions (`.github/workflows/ci.yml`) runs the server tests, a production-dependency audit, the client tests and a client build in `CI=true` mode on every push and pull request.
 
-## Deployment Guide
+## Deployment
 
-### Backend Deployment (Railway)
-1. Create a Railway account
-2. Connect your GitHub repository
-3. Configure environment variables
-4. Deploy the backend service
+**API (Railway / Render / Fly.io):** set the root directory to `server`, the start command to `npm start`, and set `NODE_ENV=production`, `JWT_SECRET` (32+ characters, enforced in production), `MONGODB_URI` and `FRONTEND_URL` (your client URL; comma-separate several). The app trusts one proxy hop for correct client IPs.
 
-### Frontend Deployment (Vercel)
-1. Create a Vercel account
-2. Import your project from GitHub
-3. Configure build settings
-4. Set environment variables
-5. Deploy the frontend application
+**Client (Vercel / Netlify):** set the root directory to `client`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to `https://<your-api>/api`. The build passes with `CI=true`, which these hosts set and which turns lint warnings into errors. Configure the host to rewrite all paths to `index.html` so client-side routes load.
 
-## Future Enhancements
+## Known limitations and roadmap
 
-1. Real-time notifications system
-2. Advanced reporting and analytics
-3. Integration with additional payment gateways
-4. Mobile application development
-5. AI-powered vehicle recommendations
-6. Enhanced search functionality
-7. Multi-language support
-8. Inventory forecasting system
-
-## Acknowledgments
-
-- Material-UI for component library
-- Tailwind CSS for styling
-- Chart.js for data visualization
-- React Icons for icon library
-- Framer Motion for animations
-- Express.js community
-- MongoDB Atlas for database hosting 
+- **Payments are simulated.** No payment gateway is integrated. `PAYMENT_SIMULATED_FAILURE_RATE` controls random failures.
+- **Create React App is deprecated.** All remaining `npm audit` findings in `client/` come from `react-scripts`. Migrating the client to Vite is the recommended next step.
+- **No end-to-end tests yet.** Integration tests against a real MongoDB (for example, a `mongo` service container in CI) and browser tests would be the next layer.
+- The Gemini integration uses `@google/generative-ai`. Google now recommends the newer `@google/genai` SDK.
+- Uploaded order documents are stored on local disk (`server/uploads`). Use object storage for multi-instance deployments.
