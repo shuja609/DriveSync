@@ -86,7 +86,7 @@ const VerifyEmail = () => {
                                 We've sent a verification link to your email address.
                                 Please click the link to verify your account.
                             </p>
-                            <p className="text-text-primary/70 text-sm">
+                            <p className="text-text-secondary text-sm">
                                 If you don't see the email, please check your spam folder.
                             </p>
                         </div>

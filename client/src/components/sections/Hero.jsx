@@ -1,70 +1,93 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import Button from '../common/Button';
+import { FiArrowRight, FiShield, FiStar, FiTruck } from 'react-icons/fi';
 
-const Hero = () => {
-  const navigate = useNavigate();
+const STATS = [
+  { value: '120+', label: 'Vehicles in stock' },
+  { value: '4.9', label: 'Average rating', icon: <FiStar className="h-4 w-4 fill-accent text-accent" /> },
+  { value: '48h', label: 'Delivery, nationwide' }
+];
 
-  return (
-    <section className="relative min-h-screen flex items-center justify-center px-6 py-20">
-      {/* Background */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: "url('/images/hero-bg.jpg')",
-          filter: "brightness(0.3)"
-        }}
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 18 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }
+});
+
+const Hero = () => (
+  <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden pb-16 pt-32 sm:items-center sm:pb-24">
+    {/* Photo, with a gradient that keeps text legible on any crop */}
+    <div className="absolute inset-0 -z-10">
+      <img
+        src="/images/hero-bg.jpg"
+        alt=""
+        className="h-full w-full object-cover object-[65%_center] sm:object-center"
+        fetchpriority="high"
       />
+      <div className="absolute inset-0 bg-gradient-to-r from-background-dark via-background-dark/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-background-dark/30" />
+      <div className="absolute -left-40 top-1/3 h-[480px] w-[480px] rounded-full bg-primary-light/20 blur-[120px]" />
+    </div>
 
-      {/* Content */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative max-w-4xl mx-auto text-center"
-      >
-        <motion.h1 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-primary-light to-secondary-light text-transparent bg-clip-text"
+    <div className="container">
+      <div className="max-w-2xl">
+        <motion.span {...fadeUp(0)} className="eyebrow">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary-light" />
+          New arrivals every week
+        </motion.span>
+
+        <motion.h1
+          {...fadeUp(0.08)}
+          className="mt-6 text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl"
         >
-          Drive Your Dreams with Us
+          Find the car that
+          <span className="block bg-gradient-to-r from-[#8EA2FF] via-primary-light to-[#B7C3FF] bg-clip-text text-transparent">
+            moves you.
+          </span>
         </motion.h1>
-        
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="text-xl md:text-2xl text-text-primary mb-12"
-        >
-          Experience luxury and performance in our premium car showroom
+
+        <motion.p {...fadeUp(0.16)} className="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary sm:text-xl">
+          Browse hand-picked performance, luxury and electric vehicles. Book a test drive in minutes,
+          compare finance options, and drive away with confidence.
         </motion.p>
 
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-6"
-        >
-          <Button 
-            variant="primary"
-            onClick={() => navigate('/showroom')}
-            className="min-w-[200px]"
+        <motion.div {...fadeUp(0.24)} className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <Link
+            to="/showroom"
+            className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-light px-6 font-semibold text-white shadow-glow transition-colors hover:bg-primary-dark"
           >
-            Explore Showroom
-          </Button>
-          <Button 
-            variant="outline"
-            onClick={() => navigate('/contact')}
-            className="min-w-[200px]"
+            Explore the showroom
+            <FiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            to="/#contact"
+            className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 font-semibold text-text-primary backdrop-blur transition-colors hover:bg-white/10"
           >
-            Contact Sales
-          </Button>
+            Talk to sales
+          </Link>
         </motion.div>
-      </motion.div>
-    </section>
-  );
-};
 
-export default Hero; 
+        <motion.dl {...fadeUp(0.32)} className="mt-14 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-8">
+          {STATS.map(s => (
+            <div key={s.label}>
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="flex items-center gap-1.5 text-2xl font-bold text-white sm:text-3xl">
+                {s.value}
+                {s.icon}
+              </dd>
+              <p className="mt-1 text-xs text-text-secondary sm:text-sm">{s.label}</p>
+            </div>
+          ))}
+        </motion.dl>
+
+        <motion.ul {...fadeUp(0.4)} className="mt-8 hidden flex-wrap gap-x-6 gap-y-2 text-sm text-text-secondary sm:flex">
+          <li className="flex items-center gap-2"><FiShield className="h-4 w-4 text-primary-light" /> Certified inspections</li>
+          <li className="flex items-center gap-2"><FiTruck className="h-4 w-4 text-primary-light" /> Home delivery</li>
+        </motion.ul>
+      </div>
+    </div>
+  </section>
+);
+
+export default Hero;

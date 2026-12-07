@@ -8,6 +8,8 @@ import GoogleAuthButton from './GoogleAuthButton';
 import Button from '../common/Button';
 import deviceService from '../../services/deviceService';
 
+const GOOGLE_ENABLED = Boolean(import.meta.env.REACT_APP_GOOGLE_CLIENT_ID);
+
 const Login = () => {
     const { login, error } = useAuth();
     const [formData, setFormData] = useState({
@@ -30,10 +32,10 @@ const Login = () => {
     }, []);
 
     const handleChange = (e) => {
-        const { name, value, checked } = e.target;
+        const { name, value, checked, type } = e.target;
         setFormData(prev => ({
             ...prev,
-            [name]: name === 'rememberMe' ? checked : value
+            [name]: type === 'checkbox' ? checked : value
         }));
     };
 
@@ -57,8 +59,8 @@ const Login = () => {
 
     return (
         <AuthLayout 
-            title="Welcome Back"
-            subtitle="Sign in to your account"
+            title="Welcome back"
+            subtitle="Sign in to manage your saved cars, bookings and orders."
         >
             <motion.div
                 initial={{ opacity: 0 }}
@@ -87,26 +89,6 @@ const Login = () => {
                         onChange={handleChange}
                         required
                         variant="outlined"
-                        className="bg-background-light/30"
-                        sx={{
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.2)',
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.4)',
-                                },
-                            },
-                            '& .MuiInputLabel-root': {
-                                color: 'rgba(224, 224, 224, 0.7)',
-                            },
-                            '& .MuiInputBase-input': {
-                                color: 'rgb(224, 224, 224)',
-                            },
-                            '& .MuiInputBase-input::placeholder': {
-                                color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                            },
-                        }}
                     />
 
                     <TextField
@@ -118,45 +100,19 @@ const Login = () => {
                         onChange={handleChange}
                         required
                         variant="outlined"
-                        className="bg-background-light/30"
-                        sx={{
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.2)',
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.4)',
-                                },
-                            },
-                            '& .MuiInputLabel-root': {
-                                color: 'rgba(224, 224, 224, 0.7)',
-                            },
-                            '& .MuiInputBase-input': {
-                                color: 'rgb(224, 224, 224)',
-                            },
-                            '& .MuiInputBase-input::placeholder': {
-                                color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                            },
-                        }}
                     />
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4">
                         <FormControlLabel
                             control={
                                 <Checkbox
                                     name="rememberMe"
                                     checked={formData.rememberMe}
                                     onChange={handleChange}
-                                    sx={{
-                                        color: 'rgb(224, 224, 224, 0.7)',
-                                        '&.Mui-checked': {
-                                            color: 'rgb(57, 73, 171)',
-                                        },
-                                    }}
                                 />
                             }
                             label="Remember me"
-                            className="text-text-primary/70 text-xs"
+                            className="text-text-secondary"
                         />
 
                         <FormControlLabel
@@ -165,21 +121,15 @@ const Login = () => {
                                     name="rememberDevice"
                                     checked={formData.rememberDevice}
                                     onChange={handleChange}
-                                    sx={{
-                                        color: 'rgb(224, 224, 224, 0.7)',
-                                        '&.Mui-checked': {
-                                            color: 'rgb(57, 73, 171)',
-                                        },
-                                    }}
                                 />
                             }
                             label="Remember device"
-                            className="text-text-primary/70 text-xxs"
+                            className="text-text-secondary"
                         />
 
                         <Link
                             to="/forgot-password"
-                            className="text-primary-light hover:text-primary-dark text-xs"
+                            className="text-sm text-primary-light hover:text-primary"
                         >
                             Forgot password?
                         </Link>
@@ -195,24 +145,20 @@ const Login = () => {
                     </Button>
                 </form>
 
-                <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-text-primary/10"></div>
-                    </div>
-                    <div className="relative flex justify-center text-sm">
-                        <span className="px-2 bg-background-dark text-text-primary/70">
-                            Or continue with
-                        </span>
-                    </div>
-                </div>
+                {GOOGLE_ENABLED && (
+                    <>
+                        <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-text-secondary">
+                            <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
+                        </div>
+                        <GoogleAuthButton />
+                    </>
+                )}
 
-                <GoogleAuthButton />
-
-                <p className="text-center text-sm text-text-primary/70">
+                <p className="text-center text-sm text-text-secondary">
                     Don't have an account?{' '}
                     <Link
                         to="/register"
-                        className="font-medium text-primary-light hover:text-primary-dark"
+                        className="font-medium text-primary-light hover:text-primary"
                     >
                         Sign up
                     </Link>

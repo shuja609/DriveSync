@@ -65,17 +65,18 @@ const AIChatBox = () => {
     };
 
     return (
-        <div className="fixed bottom-4 right-4 z-50">
+        <div className="fixed bottom-5 right-5 z-50">
             {/* Chat Toggle Button */}
             {!isOpen && (
                 <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={toggleChat}
-                    className="bg-primary-light text-white rounded-full p-4 shadow-lg flex items-center space-x-2"
+                    aria-label="Open AI assistant"
+                    className="group flex h-12 items-center gap-2 rounded-full bg-primary-light pl-3.5 pr-3.5 text-white shadow-glow transition-[padding] hover:pr-5"
                 >
-                    <RiRobot2Line className="w-6 h-6" />
-                    <span>Ask AI Assistant</span>
+                    <RiRobot2Line className="h-5 w-5" />
+                    <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-[max-width] duration-300 group-hover:max-w-[8rem] group-focus-visible:max-w-[8rem]">Ask AI</span>
                 </motion.button>
             )}
 
@@ -90,19 +91,19 @@ const AIChatBox = () => {
                             height: isMinimized ? 'auto' : '500px'
                         }}
                         exit={{ opacity: 0, y: 50 }}
-                        className="bg-background-dark rounded-lg shadow-xl w-96"
+                        className="w-[min(24rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-border bg-background-default shadow-card"
                     >
                         {/* Chat Header */}
-                        <div className="bg-primary-light text-white p-4 rounded-t-lg flex justify-between items-center">
+                        <div className="flex items-center justify-between border-b border-border bg-background-light px-4 py-3 text-text-primary">
                             <div className="flex items-center space-x-2">
-                                <RiRobot2Line className="w-6 h-6" />
+                                <RiRobot2Line className="h-5 w-5 text-primary-light" />
                                 <span className="font-semibold">AI Assistant</span>
                             </div>
                             <div className="flex items-center space-x-2">
-                                <button onClick={toggleMinimize} className="p-1 hover:bg-primary-dark rounded">
+                                <button type="button" aria-label={isMinimized ? "Expand" : "Minimize"} onClick={toggleMinimize} className="rounded p-1 text-text-secondary hover:bg-white/5 hover:text-text-primary">
                                     {isMinimized ? <FiMaximize2 /> : <FiMinimize2 />}
                                 </button>
-                                <button onClick={toggleChat} className="p-1 hover:bg-primary-dark rounded">
+                                <button type="button" aria-label="Close" onClick={toggleChat} className="rounded p-1 text-text-secondary hover:bg-white/5 hover:text-text-primary">
                                     <FiX />
                                 </button>
                             </div>

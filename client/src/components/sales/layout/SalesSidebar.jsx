@@ -40,16 +40,16 @@ const SalesSidebar = () => {
     };
 
     const NavItem = ({ item }) => {
-        const isActive = location.pathname === item.path;
+        const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
         return (
             <Link to={item.path}>
                 <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className={`flex items-center p-3 rounded-lg mb-2 transition-colors ${
+                    className={`flex items-center rounded-lg px-3 py-2.5 mb-1 text-sm transition-colors ${
                         isActive
-                            ? 'bg-primary-light text-white'
-                            : 'text-text-primary hover:bg-background-light'
+                            ? 'bg-primary-light/15 text-text-primary ring-1 ring-inset ring-primary-light/30'
+                            : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
                     }`}
                 >
                     <item.icon className="w-5 h-5" />

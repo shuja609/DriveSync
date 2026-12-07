@@ -3,15 +3,16 @@ import { NavLink } from 'react-router-dom';
 import { FiHome, FiUsers, FiTruck, FiBarChart2, FiVideo, FiSettings, FiDollarSign, FiMessageSquare, FiX } from 'react-icons/fi';
 import { useAuth } from '../../../context/AuthContext';
 import { IconButton } from '@mui/material';
+import Logo from '../../common/Logo';
 
 const menuItems = [
-    { icon: <FiHome />, label: 'Dashboard', path: '/admin' },
+    { icon: <FiHome />, label: 'Dashboard', path: '/admin', end: true },
     { icon: <FiUsers />, label: 'Users', path: '/admin/users' },
     { icon: <FiTruck />, label: 'Vehicles', path: '/admin/vehicles' },
     {
         icon: <FiDollarSign />,
         label: 'Sales',
-        path: '/admin/sales',
+        path: '/admin/sales/orders',
         subItems: [
             { label: 'Orders', path: '/admin/sales/orders' },
             { label: 'Transactions', path: '/admin/sales/transactions' }
@@ -26,7 +27,7 @@ const menuItems = [
 const AdminSidebar = ({ onClose }) => {
     const { user } = useAuth();
     return (
-        <aside className="w-64 bg-background-light min-h-screen flex flex-col shadow-lg">
+        <aside className="flex min-h-screen w-64 flex-col border-r border-border bg-background-default">
             {/* Mobile Close Button */}
             <div className="lg:hidden p-4 flex justify-end">
                 <IconButton onClick={onClose} size="small" className="text-white">
@@ -35,27 +36,28 @@ const AdminSidebar = ({ onClose }) => {
             </div>
 
             {/* Logo */}
-            <div className="p-4 border-b border-background-dark">
-                <h1 className="text-2xl font-bold text-primary-light">DriveSync</h1>
+            <div className="flex h-16 items-center border-b border-border px-5">
+                <Logo to="/admin" />
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 overflow-y-auto p-4 space-y-2">
+            <nav className="flex-1 space-y-1 overflow-y-auto p-3">
                 {menuItems.map((item) => (
                     <div key={item.path} className="relative">
                         <NavLink
                             to={item.path}
+                            end={item.end}
                             className={({ isActive }) => `
-                                flex items-center space-x-3 px-4 py-3 rounded-lg
+                                flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm
                                 transition-colors duration-200
-                                ${isActive 
-                                    ? 'bg-primary-light text-white' 
-                                    : 'text-text-primary hover:bg-background-dark'
+                                ${isActive && !item.subItems
+                                    ? 'bg-primary-light/15 text-text-primary ring-1 ring-inset ring-primary-light/30'
+                                    : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
                                 }
                             `}
                             onClick={item.subItems ? undefined : onClose}
                         >
-                            <span className="text-xl">{item.icon}</span>
+                            <span className="text-lg">{item.icon}</span>
                             <span className="font-medium">{item.label}</span>
                         </NavLink>
                         {item.subItems && (
@@ -68,8 +70,8 @@ const AdminSidebar = ({ onClose }) => {
                                             block px-4 py-2 rounded-lg text-sm
                                             transition-colors duration-200
                                             ${isActive 
-                                                ? 'bg-primary-light/10 text-primary-light' 
-                                                : 'text-text-primary hover:bg-background-dark'
+                                                ? 'bg-primary-light/15 text-text-primary'
+                                                : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
                                             }
                                         `}
                                         onClick={onClose}
@@ -84,7 +86,7 @@ const AdminSidebar = ({ onClose }) => {
             </nav>
 
             {/* User Info */}
-            <div className="p-4 border-t border-background-dark">
+            <div className="p-4 border-t border-border">
                 <div className="flex items-center space-x-3">
                     <div className="w-auto h-auto rounded-full bg-primary-light/20 flex items-center justify-center">
                         <FiUsers className="text-primary-light" />

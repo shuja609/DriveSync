@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { useAuth } from '../../context/AuthContext';
 import Header from '../header/Header';
-import PublicHeader from '../layout/Header';
 import Footer from '../layout/Footer';
 import { Search as SearchIcon, FilterList as FilterIcon, DirectionsCar, Speed, LocalGasStation, Settings, Close as CloseIcon, NavigateNext as NextIcon, NavigateBefore as PrevIcon } from '@mui/icons-material';
 import vehicleService from '../../services/vehicleService';
@@ -29,7 +27,6 @@ const ITEMS_PER_PAGE = 8;
 const SEARCH_DELAY = 500; // Delay in milliseconds for debouncing
 
 const ShowroomPage = () => {
-    const { isAuthenticated } = useAuth();
     const [vehicles, setVehicles] = useState([]);
     const [filters, setFilters] = useState(initialFilters);
     const [searchTerm, setSearchTerm] = useState('');
@@ -134,7 +131,7 @@ const ShowroomPage = () => {
     if (loading) {
         return (
             <div className="min-h-screen bg-background-dark">
-                {isAuthenticated ? <Header /> : <PublicHeader />}
+                <Header />
                 <div className="flex items-center justify-center h-[calc(100vh-64px)]">
                     <div className="text-center">
                         <div className="w-16 h-16 border-4 border-primary-light border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -149,7 +146,7 @@ const ShowroomPage = () => {
     if (error) {
         return (
             <div className="min-h-screen bg-background-dark">
-                {isAuthenticated ? <Header /> : <PublicHeader />}
+                <Header />
                 <div className="flex items-center justify-center h-[calc(100vh-64px)]">
                     <div className="text-center text-text-primary">
                         <h2 className="text-2xl font-bold mb-4">Oops!</h2>
@@ -169,35 +166,37 @@ const ShowroomPage = () => {
 
     return (
         <div className="min-h-screen bg-background-dark">
-            {isAuthenticated ? <Header /> : <PublicHeader />}
+            <Header />
             
             {/* Header Section */}
-            <div className="bg-background-default py-12 pt-24">
-                <div className="container mx-auto px-4">
-                    <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary-light to-secondary-light text-transparent bg-clip-text text-center">
-                        Our Vehicle Collection
+            <div className="relative overflow-hidden border-b border-border pb-10 pt-28">
+                <div className="absolute -top-40 left-1/2 -z-0 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-primary-light/15 blur-[110px]" />
+                <div className="container relative">
+                    <span className="eyebrow">Showroom</span>
+                    <h1 className="mt-4 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
+                        Our vehicle collection
                     </h1>
-                    <p className="text-text-primary/80 text-center text-lg max-w-2xl mx-auto">
-                        Explore our extensive collection of premium vehicles
+                    <p className="mt-3 max-w-2xl text-lg text-text-secondary">
+                        Every car is inspected, priced transparently and ready for a test drive.
                     </p>
                 </div>
             </div>
 
             {/* Main Content */}
-            <div className="container mx-auto px-4 py-8">
+            <div className="container py-8">
                 {/* Search and Filter Bar */}
                 <div className="flex flex-wrap gap-4 mb-8">
                     {/* Search Input */}
                     <div className="flex-1 min-w-[200px]">
                         <div className="relative">
-                            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/50" />
+                            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                             <input
                                 type="text"
                                 name="search"
                                 placeholder="Search vehicles..."
                                 value={searchTerm}
                                 onChange={handleFilterChange}
-                                className="w-full pl-10 pr-4 py-2 bg-background-light rounded-lg text-text-primary placeholder-text-primary/50 focus:outline-none focus:ring-2 focus:ring-primary-light"
+                                className="w-full pl-10 pr-4 py-2 bg-background-default border border-border rounded-lg text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary-light"
                             />
                         </div>
                     </div>
@@ -207,7 +206,7 @@ const ShowroomPage = () => {
                         <select
                             value={sortBy}
                             onChange={handleSortChange}
-                            className="w-full px-4 py-2 bg-background-light rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-light"
+                            className="w-full px-4 py-2 bg-background-default border border-border rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-light"
                         >
                             <option value="">Sort By</option>
                             {sortOptions.map(option => (
@@ -238,7 +237,7 @@ const ShowroomPage = () => {
                             <h3 className="text-xl font-semibold text-text-primary">Filters</h3>
                             <button
                                 onClick={() => setShowFilters(false)}
-                                className="text-text-primary/50 hover:text-text-primary"
+                                className="text-text-secondary hover:text-text-primary"
                             >
                                 <CloseIcon />
                             </button>

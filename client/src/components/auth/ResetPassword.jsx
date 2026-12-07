@@ -85,25 +85,7 @@ const ResetPassword = () => {
                         onChange={handleChange}
                         required
                         variant="outlined"
-                        className="bg-background-light/30"
-                        helperText="Password must be at least 8 characters long"
-                        sx={{
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.2)',
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.4)',
-                                },
-                            },
-                            '& .MuiInputLabel-root': {
-                                color: 'rgba(224, 224, 224, 0.7)',
-                            },
-                            '& .MuiInputBase-input': {
-                                color: 'rgb(224, 224, 224)',
-                            },
-                        }}
-                    />
+                        helperText="Password must be at least 8 characters long"                    />
 
                     <TextField
                         fullWidth
@@ -114,7 +96,6 @@ const ResetPassword = () => {
                         onChange={handleChange}
                         required
                         variant="outlined"
-                        className="bg-background-light/30"
                         sx={{ /* Same styles as above */ }}
                     />
 

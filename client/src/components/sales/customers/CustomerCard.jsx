@@ -119,7 +119,7 @@ const CustomerCard = ({ customer, viewMode, onRefresh }) => {
                         <div className="flex items-center mb-4">
                             <div className="w-16 h-16 rounded-full overflow-hidden bg-background-light mr-4">
                                 <img
-                                    src={customer.profilePicture || '/default-avatar.png'}
+                                    src={customer.profilePicture || '/default-avatar.svg'}
                                     alt={`${customer.name?.first || ''} ${customer.name?.last || ''}`}
                                     className="w-full h-full object-cover"
                                 />
@@ -226,7 +226,7 @@ const CustomerCard = ({ customer, viewMode, onRefresh }) => {
                     <div className="flex items-center flex-1">
                         <div className="w-12 h-12 rounded-full overflow-hidden bg-background-light mr-4">
                             <img
-                                src={customer.profilePicture || '/default-avatar.png'}
+                                src={customer.profilePicture || '/default-avatar.svg'}
                                 alt={`${customer.name?.first || ''} ${customer.name?.last || ''}`}
                                 className="w-full h-full object-cover"
                             />

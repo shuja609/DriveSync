@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Header from '../header/Header';
-import PublicHeader from '../layout/Header';
 import Footer from '../layout/Footer';
 import {
     Home,
@@ -153,7 +152,7 @@ const VehicleDetailPage = () => {
     if (loading) {
         return (
             <div className="min-h-screen bg-background-dark">
-                {isAuthenticated ? <Header /> : <PublicHeader />}
+                <Header />
                 <div className="flex items-center justify-center h-[calc(100vh-64px)]">
                     <div className="text-center">
                         <div className="w-16 h-16 border-4 border-primary-light border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -168,7 +167,7 @@ const VehicleDetailPage = () => {
     if (error || !vehicle) {
         return (
             <div className="min-h-screen bg-background-dark">
-                {isAuthenticated ? <Header /> : <PublicHeader />}
+                <Header />
                 <div className="flex items-center justify-center h-[calc(100vh-64px)]">
                     <div className="text-center text-text-primary">
                         <h2 className="text-2xl font-bold mb-4">Oops!</h2>
@@ -187,8 +186,8 @@ const VehicleDetailPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-background-dark">
-            {isAuthenticated ? <Header /> : <PublicHeader />}
+        <div className="min-h-screen bg-background-dark pb-32">
+            <Header />
             
             {/* Breadcrumb */}
             <div className="bg-background-light py-4 mt-16">
@@ -848,8 +847,8 @@ const VehicleDetailPage = () => {
             </div>
 
             {/* Purchase Section */}
-            <div className="fixed bottom-0 left-0 right-0 bg-background-dark p-4 shadow-lg">
-                <div className="container mx-auto flex justify-between items-center">
+            <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background-dark/85 py-3 backdrop-blur-lg">
+                <div className="container flex items-center justify-between gap-4 pr-20 sm:pr-6 lg:pr-8">
                     <div>
                         <p className="text-text-primary text-2xl font-bold">
                             ${vehicle?.pricing?.basePrice?.toLocaleString() || 'Price on request'}
@@ -862,10 +861,10 @@ const VehicleDetailPage = () => {
                     </div>
                     <button
                         onClick={() => setShowOrderForm(true)}
-                        className="px-8 py-3 bg-primary-light text-white rounded-lg hover:bg-primary-dark transition-colors"
-                        disabled={!vehicle || vehicle.availability.status !== 'In Stock'}
+                        className="rounded-xl bg-primary-light px-6 py-3 font-semibold text-white shadow-glow transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-background-light disabled:text-text-secondary disabled:shadow-none sm:px-8"
+                        disabled={!vehicle || vehicle.availability?.status !== 'In Stock'}
                     >
-                        {vehicle?.availability.status === 'In Stock' ? 'Purchase Now' : 'Not Available'}
+                        {vehicle?.availability?.status === 'In Stock' ? 'Purchase Now' : 'Not Available'}
                     </button>
                 </div>
             </div>

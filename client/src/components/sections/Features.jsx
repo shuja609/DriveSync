@@ -1,3 +1,4 @@
+import SectionHeading from '../common/SectionHeading';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -12,33 +13,33 @@ import {
 const features = [
   {
     icon: <Speed className="w-12 h-12" />,
-    title: "Fast Performance",
-    description: "Lightning-fast inventory management with real-time updates and seamless synchronization."
+    title: "Inspected and certified",
+    description: "Every vehicle passes a multi-point inspection and comes with a full history report."
   },
   {
     icon: <Security className="w-12 h-12" />,
-    title: "Enhanced Security",
-    description: "Bank-grade security protocols ensuring your data remains protected at all times."
+    title: "Transparent pricing",
+    description: "The price you see is the price you pay, with lease and finance options side by side."
   },
   {
     icon: <Analytics className="w-12 h-12" />,
-    title: "Advanced Analytics",
-    description: "Comprehensive analytics and reporting tools to track sales, inventory, and performance."
+    title: "Test drives on your schedule",
+    description: "Pick a time online and we will have the car ready, or bring it to your door."
   },
   {
     icon: <CloudSync className="w-12 h-12" />,
-    title: "Cloud Integration",
-    description: "Seamless cloud synchronization allowing access to your data from anywhere."
+    title: "Save and compare",
+    description: "Shortlist cars, compare specs and get notified when something changes."
   },
   {
     icon: <Support className="w-12 h-12" />,
-    title: "24/7 Support",
-    description: "Round-the-clock customer support to assist you with any queries or concerns."
+    title: "Real people, fast answers",
+    description: "Ask our sales team or the AI assistant anything about a car, any time."
   },
   {
     icon: <Inventory className="w-12 h-12" />,
-    title: "Smart Inventory",
-    description: "Intelligent inventory management with predictive stocking suggestions."
+    title: "Track your order",
+    description: "Follow payment, paperwork and delivery from one dashboard."
   }
 ];
 
@@ -68,25 +69,12 @@ const itemVariants = {
 
 const Features = () => {
   return (
-    <section className="py-24 bg-background-dark relative overflow-hidden">
+    <section id="features" className="scroll-mt-20 py-24 bg-background-dark relative overflow-hidden">
       {/* Background Gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-background-default to-background-dark opacity-50" />
 
-      <div className="container mx-auto px-6 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary-light to-secondary-light text-transparent bg-clip-text">
-            Powerful Features
-          </h2>
-          <p className="text-text-primary/80 text-lg max-w-2xl mx-auto">
-            Experience the next generation of showroom management with our cutting-edge features
-          </p>
-        </motion.div>
+      <div className="container relative z-10">
+        <SectionHeading eyebrow="Why DriveSync" title="Everything you need to buy with confidence" subtitle="From the first search to the day you drive away, every step is clear and quick." className="mb-14" />
 
         <motion.div
           variants={containerVariants}
@@ -113,7 +101,7 @@ const Features = () => {
                 <h3 className="text-xl font-semibold mb-3 text-text-primary">
                   {feature.title}
                 </h3>
-                <p className="text-text-primary/70">
+                <p className="text-text-secondary">
                   {feature.description}
                 </p>
               </motion.div>

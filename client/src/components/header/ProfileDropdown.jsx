@@ -91,7 +91,7 @@ const ProfileDropdown = ({ user }) => {
             >
                 <div className="w-10 h-10 rounded-full overflow-hidden">
                     <img
-                        src={user?.profilePicture || '/default-avatar.png'}
+                        src={user?.profilePicture || '/default-avatar.svg'}
                         alt="Profile"
                         className="w-full h-full object-cover"
                     />

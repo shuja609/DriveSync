@@ -1,3 +1,4 @@
+import SectionHeading from '../common/SectionHeading';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -84,20 +85,8 @@ const Showcase = () => {
 
   return (
     <section className="py-24 bg-background-default relative overflow-hidden">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary-light to-secondary-light text-transparent bg-clip-text">
-            Featured Vehicles
-          </h2>
-          <p className="text-text-primary/80 text-lg max-w-2xl mx-auto">
-            Discover our exclusive collection of premium vehicles
-          </p>
-        </motion.div>
+      <div className="container">
+        <SectionHeading eyebrow="Featured" title="This week's highlights" subtitle="Discover our exclusive collection of premium vehicles" className="mb-14" />
 
         <div className="relative">
           <AnimatePresence mode="wait">
@@ -107,7 +96,7 @@ const Showcase = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -100 }}
               transition={{ duration: 0.5 }}
-              className="relative aspect-video rounded-xl overflow-hidden"
+              className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border sm:aspect-video"
             >
               <img
                 src={cars[activeIndex].image}
@@ -120,38 +109,38 @@ const Showcase = () => {
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background-dark/90 to-transparent p-8"
+                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background-dark via-background-dark/80 to-transparent p-5 pt-16 sm:p-8"
               >
-                <div className="flex justify-between items-end">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <h3 className="text-3xl font-bold text-text-primary mb-2">
+                    <h3 className="mb-2 text-2xl font-bold text-white sm:text-3xl">
                       {cars[activeIndex].name}
                     </h3>
-                    <p className="text-primary-light text-lg mb-4">
+                    <p className="mb-4 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white backdrop-blur">
                       {cars[activeIndex].category}
                     </p>
-                    <div className="flex space-x-6">
+                    <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm sm:text-base">
                       <div className="flex items-center">
-                        <Speed className="text-secondary-light mr-2" />
-                        <span className="text-text-primary/80">
+                        <Speed className="text-white/70 mr-2" />
+                        <span className="text-white/85">
                           {cars[activeIndex].specs.speed}
                         </span>
                       </div>
                       <div className="flex items-center">
-                        <LocalGasStation className="text-secondary-light mr-2" />
-                        <span className="text-text-primary/80">
+                        <LocalGasStation className="text-white/70 mr-2" />
+                        <span className="text-white/85">
                           {cars[activeIndex].specs.range}
                         </span>
                       </div>
                       <div className="flex items-center">
-                        <Settings className="text-secondary-light mr-2" />
-                        <span className="text-text-primary/80">
+                        <Settings className="text-white/70 mr-2" />
+                        <span className="text-white/85">
                           {cars[activeIndex].specs.power}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <div className="text-4xl font-bold text-primary-light">
+                  <div className="text-3xl font-bold text-white sm:text-4xl">
                     {cars[activeIndex].price}
                   </div>
                 </div>
@@ -162,13 +151,15 @@ const Showcase = () => {
           {/* Navigation Buttons */}
           <button
             onClick={prevCar}
-            className="absolute left-4 top-1/2 -translate-y-1/2 bg-background-dark/50 hover:bg-background-dark/80 p-2 rounded-full backdrop-blur-sm transition-all duration-300"
+            aria-label="Previous vehicle"
+            className="absolute left-4 top-[35%] sm:top-1/2 -translate-y-1/2 bg-background-dark/50 hover:bg-background-dark/80 p-2 rounded-full backdrop-blur-sm transition-all duration-300"
           >
             <ChevronLeft className="text-text-primary w-8 h-8" />
           </button>
           <button
             onClick={nextCar}
-            className="absolute right-4 top-1/2 -translate-y-1/2 bg-background-dark/50 hover:bg-background-dark/80 p-2 rounded-full backdrop-blur-sm transition-all duration-300"
+            aria-label="Next vehicle"
+            className="absolute right-4 top-[35%] sm:top-1/2 -translate-y-1/2 bg-background-dark/50 hover:bg-background-dark/80 p-2 rounded-full backdrop-blur-sm transition-all duration-300"
           >
             <ChevronRight className="text-text-primary w-8 h-8" />
           </button>

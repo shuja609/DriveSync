@@ -1,109 +1,83 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiMessageSquare } from 'react-icons/fi';
+import { FiMail, FiMapPin, FiMessageSquare, FiPhone } from 'react-icons/fi';
 import UserFeedbackForm from '../feedback/UserFeedbackForm';
+import Logo from '../common/Logo';
+
+// Only links to routes that exist in App.jsx
+const COLUMNS = [
+    {
+        title: 'Explore',
+        links: [
+            { to: '/showroom', label: 'Showroom' },
+            { to: '/#features', label: 'Why DriveSync' },
+            { to: '/#stories', label: 'Customer stories' }
+        ]
+    },
+    {
+        title: 'Account',
+        links: [
+            { to: '/login', label: 'Sign in' },
+            { to: '/register', label: 'Create account' },
+            { to: '/orders', label: 'My orders' },
+            { to: '/profile/saved', label: 'Saved cars' }
+        ]
+    }
+];
+
+const linkClass = 'text-sm text-text-secondary transition-colors hover:text-text-primary';
 
 const Footer = () => {
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
     return (
-        <footer className="bg-background-dark text-text-primary py-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    {/* Company Info */}
+        <footer className="border-t border-border bg-background-dark">
+            <div className="container py-14">
+                <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
                     <div className="space-y-4">
-                        <h3 className="text-lg font-semibold">DriveSync</h3>
-                        <p className="text-sm text-text-primary/70">
-                            Your trusted partner in finding the perfect vehicle.
+                        <Logo />
+                        <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
+                            Hand-picked vehicles, transparent pricing and a team that answers.
                         </p>
-                        <div className="flex space-x-4">
-                            {/* Social Media Links */}
-                            <span className="text-text-primary/70 hover:text-primary-light">Facebook</span>
-                            <span className="text-text-primary/70 hover:text-primary-light">Twitter</span>
-                            <span className="text-text-primary/70 hover:text-primary-light">Instagram</span>
-                        </div>
                     </div>
 
-                    {/* Quick Links */}
-                    <div>
-                        <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
-                        <ul className="space-y-2">
-                            <li>
-                                <Link to="/showroom" className="text-text-primary/70 hover:text-primary-light">
-                                    Showroom
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/about" className="text-text-primary/70 hover:text-primary-light">
-                                    About Us
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/contact" className="text-text-primary/70 hover:text-primary-light">
-                                    Contact
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
+                    {COLUMNS.map(col => (
+                        <nav key={col.title} aria-label={col.title}>
+                            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-text-secondary">{col.title}</h3>
+                            <ul className="space-y-2.5">
+                                {col.links.map(l => (
+                                    <li key={l.to}><Link to={l.to} className={linkClass}>{l.label}</Link></li>
+                                ))}
+                            </ul>
+                        </nav>
+                    ))}
 
-                    {/* Support */}
                     <div>
-                        <h3 className="text-lg font-semibold mb-4">Support</h3>
-                        <ul className="space-y-2">
-                            <li>
-                                <Link to="/faq" className="text-text-primary/70 hover:text-primary-light">
-                                    FAQ
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/privacy" className="text-text-primary/70 hover:text-primary-light">
-                                    Privacy Policy
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/terms" className="text-text-primary/70 hover:text-primary-light">
-                                    Terms of Service
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Contact Info */}
-                    <div>
-                        <h3 className="text-lg font-semibold mb-4">Contact Us</h3>
-                        <ul className="space-y-2 text-text-primary/70">
-                            <li>123 Auto Drive</li>
-                            <li>Los Angeles, CA 90001</li>
-                            <li>Phone: (555) 123-4567</li>
-                            <li>Email: info@drivesync.com</li>
+                        <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-text-secondary">Visit us</h3>
+                        <ul className="space-y-2.5 text-sm text-text-secondary">
+                            <li className="flex items-start gap-2"><FiMapPin className="mt-0.5 h-4 w-4 shrink-0" />123 Auto Drive, Los Angeles, CA</li>
+                            <li className="flex items-center gap-2"><FiPhone className="h-4 w-4 shrink-0" /><a href="tel:+15551234567" className={linkClass}>(555) 123-4567</a></li>
+                            <li className="flex items-center gap-2"><FiMail className="h-4 w-4 shrink-0" /><a href="mailto:info@drivesync.com" className={linkClass}>info@drivesync.com</a></li>
                         </ul>
                     </div>
                 </div>
 
-                {/* Bottom Section */}
-                <div className="mt-12 pt-8 border-t border-text-primary/10">
-                    <div className="flex flex-col md:flex-row justify-between items-center">
-                        <p className="text-sm text-text-primary/70">
-                            © {new Date().getFullYear()} DriveSync. All rights reserved.
-                        </p>
-                        <button
-                            onClick={() => setIsFeedbackOpen(true)}
-                            className="flex items-center space-x-2 mt-4 md:mt-0 px-4 py-2 bg-primary-light text-white rounded-lg hover:bg-primary-dark transition-colors"
-                        >
-                            <FiMessageSquare className="w-5 h-5" />
-                            <span>Submit Feedback</span>
-                        </button>
-                    </div>
+                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
+                    <p className="text-xs text-text-secondary">© {new Date().getFullYear()} DriveSync. All rights reserved.</p>
+                    <button
+                        type="button"
+                        onClick={() => setIsFeedbackOpen(true)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
+                    >
+                        <FiMessageSquare className="h-4 w-4" />
+                        Send feedback
+                    </button>
                 </div>
             </div>
 
-            {/* Feedback Form Modal */}
-            <UserFeedbackForm
-                isOpen={isFeedbackOpen}
-                onClose={() => setIsFeedbackOpen(false)}
-            />
+            <UserFeedbackForm isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
         </footer>
     );
 };
 
-export default Footer; 
+export default Footer;

@@ -51,7 +51,7 @@ const ForgotPassword = () => {
                         <Alert severity="success">
                             Password reset instructions have been sent to your email.
                         </Alert>
-                        <p className="text-text-primary/70 text-center">
+                        <p className="text-text-secondary text-center">
                             Please check your email and follow the instructions to reset your password.
                         </p>
                     </motion.div>
@@ -64,25 +64,7 @@ const ForgotPassword = () => {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            variant="outlined"
-                            className="bg-background-light/30"
-                            sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    '& fieldset': {
-                                        borderColor: 'rgba(224, 224, 224, 0.2)',
-                                    },
-                                    '&:hover fieldset': {
-                                        borderColor: 'rgba(224, 224, 224, 0.4)',
-                                    },
-                                },
-                                '& .MuiInputLabel-root': {
-                                    color: 'rgba(224, 224, 224, 0.7)',
-                                },
-                                '& .MuiInputBase-input': {
-                                    color: 'rgb(224, 224, 224)',
-                                },
-                            }}
-                        />
+                            variant="outlined"                        />
 
                         <Button
                             type="submit"

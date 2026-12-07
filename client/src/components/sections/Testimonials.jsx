@@ -1,3 +1,4 @@
+import SectionHeading from '../common/SectionHeading';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -10,30 +11,27 @@ import {
 const testimonials = [
   {
     id: 1,
-    name: "John Anderson",
-    role: "Fleet Manager",
-    company: "Enterprise Motors",
-    image: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fHByb2Zlc3Npb25hbCUyMHBob3RvcyUyMHBlb3BsZXxlbnwwfHwwfHx8MA%3D%3D",
+    name: "James Anderson",
+    role: "Bought a Model S",
+    company: "Los Angeles, CA",
     rating: 5,
-    quote: "DriveSync has revolutionized how we manage our showroom. The analytics and real-time tracking features are game-changers."
+    quote: "I booked a test drive on Tuesday and drove home on Friday. No haggling, no surprises in the paperwork."
   },
   {
     id: 2,
     name: "Sarah Chen",
-    role: "Sales Director",
-    company: "Luxury Automobiles",
-    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cHJvZmVzc2lvbmFsJTIwcGhvdG9zJTIwcGVvcGxlfGVufDB8fDB8fHww",
+    role: "Leased a BMW i4",
+    company: "Pasadena, CA",
     rating: 5,
-    quote: "The cloud integration and mobile accessibility have made our operations seamless. Customer service is exceptional!"
+    quote: "Comparing lease and finance side by side made the decision easy. The team answered every question within the hour."
   },
   {
     id: 3,
     name: "Michael Rodriguez",
-    role: "Dealership Owner",
-    company: "Premium Cars",
-    image: "https://images.unsplash.com/photo-1558222218-b7b54eede3f3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjZ8fHByb2Zlc3Npb25hbCUyMHBob3RvcyUyMHBlb3BsZXxlbnwwfHwwfHx8MA%3D%3D",
+    role: "First-time buyer",
+    company: "Long Beach, CA",
     rating: 5,
-    quote: "Since implementing DriveSync, our sales have increased by 40%. The inventory management system is simply outstanding."
+    quote: "Being able to track my order and documents in one place took the stress out of buying my first car."
   }
 ];
 
@@ -69,27 +67,15 @@ const Testimonials = () => {
   };
 
   return (
-    <section className="py-24 bg-background-dark relative overflow-hidden">
+    <section id="stories" className="scroll-mt-20 py-24 bg-background-dark relative overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 bg-gradient-to-b from-background-default to-background-dark opacity-50" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-primary-light/20 via-transparent to-transparent" />
 
-      <div className="container mx-auto px-6 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary-light to-secondary-light text-transparent bg-clip-text">
-            Client Success Stories
-          </h2>
-          <p className="text-text-primary/80 text-lg max-w-2xl mx-auto">
-            Hear from our satisfied customers about their experience with DriveSync
-          </p>
-        </motion.div>
+      <div className="container relative z-10">
+        <SectionHeading eyebrow="Customer stories" title="Drivers who found their match" subtitle="Real buyers on what it was like to find, finance and pick up their car." className="mb-14" />
 
-        <div className="relative h-[500px] max-w-4xl mx-auto">
+        <div className="relative mx-auto h-[460px] max-w-4xl sm:h-[330px]">
           <AnimatePresence initial={false} custom={direction}>
             <motion.div
               key={activeIndex}
@@ -115,26 +101,22 @@ const Testimonials = () => {
               }}
               className="absolute w-full"
             >
-              <div className="bg-background-light/30 backdrop-blur-lg rounded-2xl p-8 md:p-12">
+              <div className="rounded-2xl border border-border bg-background-default p-8 shadow-card md:p-12">
                 <FormatQuote className="text-primary-light w-16 h-16 mb-6 opacity-50" />
                 
                 <div className="flex flex-col md:flex-row items-center gap-8">
-                  <div className="w-32 h-32 rounded-full overflow-hidden ring-4 ring-primary-light/20">
-                    <img 
-                      src={testimonials[activeIndex].image} 
-                      alt={testimonials[activeIndex].name}
-                      className="w-full h-full object-cover"
-                    />
+                  <div aria-hidden="true" className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-light to-primary-dark text-3xl font-bold text-white shadow-glow">
+                    {testimonials[activeIndex].name.split(' ').map(p => p[0]).join('').slice(0, 2)}
                   </div>
                   
                   <div className="flex-1">
-                    <p className="text-xl md:text-2xl text-text-primary mb-6 italic">
+                    <p className="text-lg md:text-xl leading-relaxed text-text-primary mb-6">
                       "{testimonials[activeIndex].quote}"
                     </p>
                     
                     <div className="flex items-center gap-2 mb-4">
                       {[...Array(testimonials[activeIndex].rating)].map((_, i) => (
-                        <Star key={i} className="text-primary-light w-6 h-6" />
+                        <Star key={i} className="text-accent w-5 h-5" />
                       ))}
                     </div>
                     
@@ -144,7 +126,7 @@ const Testimonials = () => {
                     <p className="text-primary-light">
                       {testimonials[activeIndex].role}
                     </p>
-                    <p className="text-text-primary/60">
+                    <p className="text-text-secondary">
                       {testimonials[activeIndex].company}
                     </p>
                   </div>

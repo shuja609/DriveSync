@@ -1,3 +1,4 @@
+import SectionHeading from '../common/SectionHeading';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -22,19 +23,19 @@ const contactInfo = [
   {
     icon: <Email className="w-6 h-6" />,
     title: "Email Us",
-    content: "contact@drivesync.com",
-    link: "mailto:contact@drivesync.com"
+    content: "info@drivesync.com",
+    link: "mailto:info@drivesync.com"
   },
   {
     icon: <Phone className="w-6 h-6" />,
     title: "Call Us",
-    content: "(123) 456-7890",
-    link: "tel:+11234567890"
+    content: "(555) 123-4567",
+    link: "tel:+15551234567"
   },
   {
     icon: <LocationOn className="w-6 h-6" />,
     title: "Visit Us",
-    content: "123 Business Avenue, Tech City, TC 12345",
+    content: "123 Auto Drive, Los Angeles, CA",
     link: "https://maps.google.com"
   }
 ];
@@ -99,25 +100,13 @@ const Contact = () => {
   };
 
   return (
-    <section className="py-24 bg-background-dark relative overflow-hidden">
+    <section id="contact" className="scroll-mt-20 py-24 bg-background-dark relative overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 bg-gradient-to-b from-background-default to-background-dark opacity-50" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-primary-light/10 via-transparent to-transparent" />
 
-      <div className="container mx-auto px-6 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary-light to-secondary-light text-transparent bg-clip-text">
-            Get in Touch
-          </h2>
-          <p className="text-text-primary/80 text-lg max-w-2xl mx-auto">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
-          </p>
-        </motion.div>
+      <div className="container relative z-10">
+        <SectionHeading eyebrow="Get in touch" title="Let's find your next car" subtitle="Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible." className="mb-14" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
           {/* Contact Form */}
@@ -234,7 +223,7 @@ const Contact = () => {
                     <h3 className="text-lg font-semibold text-text-primary">
                       {info.title}
                     </h3>
-                    <p className="text-text-primary/70">
+                    <p className="text-text-secondary">
                       {info.content}
                     </p>
                   </div>

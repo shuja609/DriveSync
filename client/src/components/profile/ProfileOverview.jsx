@@ -81,7 +81,7 @@ const ProfileOverview = () => {
                                     onClick={handleImageClick}
                                 >
                                     <img
-                                        src={imagePreview || user?.profilePicture || '/images/default-avatar.png'}
+                                        src={imagePreview || user?.profilePicture || '/default-avatar.svg'}
                                         alt="Profile"
                                         className="w-full h-full object-cover"
                                     />

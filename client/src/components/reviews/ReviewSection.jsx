@@ -37,14 +37,11 @@ const ReviewSection = ({ vehicleId }) => {
 
     // Helper function to safely get user initial
     const getUserInitial = (review) => {
-        try {
-            if (!review?.userId) return 'U';
-            const name = review.userId.name;
-            if (typeof name !== 'string' || !name) return 'U';
-            return name.charAt(0).toUpperCase();
-        } catch (error) {
-            return 'U';
-        }
+        const name = review?.userId?.name;
+        const initials = typeof name === 'string'
+            ? name.charAt(0)
+            : `${name?.first?.[0] || ''}${name?.last?.[0] || ''}`;
+        return initials.toUpperCase() || 'U';
     };
 
     // Helper function to safely get user name
@@ -66,7 +63,7 @@ const ReviewSection = ({ vehicleId }) => {
 
                 if (response.success) {
                     setReviews(response.reviews);
-                    setRatings(response.ratings);
+                    setRatings(response.ratings || { average: 0, count: 0 });
                     setTotalPages(response.pagination.pages);
                 } else {
                     setError(response.message);

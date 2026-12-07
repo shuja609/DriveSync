@@ -7,6 +7,8 @@ import AuthLayout from '../common/AuthLayout';
 import GoogleAuthButton from './GoogleAuthButton';
 import Button from '../common/Button';
 
+const GOOGLE_ENABLED = Boolean(import.meta.env.REACT_APP_GOOGLE_CLIENT_ID);
+
 const Register = () => {
     const { register, error, setError } = useAuth();
     const [formData, setFormData] = useState({
@@ -128,56 +130,14 @@ const Register = () => {
                             value={formData.firstName}
                             onChange={handleChange}
                             required
-                            variant="outlined"
-                            className="bg-background-light/30"
-                            sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    '& fieldset': {
-                                        borderColor: 'rgba(224, 224, 224, 0.2)',
-                                    },
-                                    '&:hover fieldset': {
-                                        borderColor: 'rgba(224, 224, 224, 0.4)',
-                                    },
-                                },
-                                '& .MuiInputLabel-root': {
-                                    color: 'rgba(224, 224, 224, 0.7)',
-                                },
-                                '& .MuiInputBase-input': {
-                                    color: 'rgb(224, 224, 224)',
-                                },
-                                '& .MuiInputBase-input::placeholder': {
-                                    color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                                },
-                            }}
-                        />
+                            variant="outlined"                        />
                         <TextField
                             label="Last Name"
                             name="lastName"
                             value={formData.lastName}
                             onChange={handleChange}
                             required
-                            variant="outlined"
-                            className="bg-background-light/30"
-                            sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    '& fieldset': {
-                                        borderColor: 'rgba(224, 224, 224, 0.2)',
-                                    },
-                                    '&:hover fieldset': {
-                                        borderColor: 'rgba(224, 224, 224, 0.4)',
-                                    },
-                                },
-                                '& .MuiInputLabel-root': {
-                                    color: 'rgba(224, 224, 224, 0.7)',
-                                },
-                                '& .MuiInputBase-input': {
-                                    color: 'rgb(224, 224, 224)',
-                                },
-                                '& .MuiInputBase-input::placeholder': {
-                                    color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                                },
-                            }}
-                        />
+                            variant="outlined"                        />
                     </div>
 
                     <TextField
@@ -188,28 +148,7 @@ const Register = () => {
                         value={formData.email}
                         onChange={handleChange}
                         required
-                        variant="outlined"
-                        className="bg-background-light/30"
-                        sx={{
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.2)',
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.4)',
-                                },
-                            },
-                            '& .MuiInputLabel-root': {
-                                color: 'rgba(224, 224, 224, 0.7)',
-                            },
-                            '& .MuiInputBase-input': {
-                                color: 'rgb(224, 224, 224)',
-                            },
-                            '& .MuiInputBase-input::placeholder': {
-                                color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                            },
-                        }}
-                    />
+                        variant="outlined"                    />
                     {emailError && (
                         <FormHelperText error>{emailError}</FormHelperText>
                     )}
@@ -223,31 +162,7 @@ const Register = () => {
                         onChange={handleChange}
                         required
                         variant="outlined"
-                        className="bg-background-light/30"
-                        helperText="Password must be at least 8 characters long, contain uppercase and lowercase letters, a number, and a special character"
-                        sx={{
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.2)',
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.4)',
-                                },
-                            },
-                            '& .MuiInputLabel-root': {
-                                color: 'rgba(224, 224, 224, 0.7)',
-                            },
-                            '& .MuiInputBase-input': {
-                                color: 'rgb(224, 224, 224)',
-                            },
-                            '& .MuiInputBase-input::placeholder': {
-                                color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                            },
-                            '& .MuiFormHelperText-root': {
-                                color: 'rgb(255, 255, 255)', // Helper text color set to white
-                            },
-                        }}
-                    />
+                        helperText="Password must be at least 8 characters long, contain uppercase and lowercase letters, a number, and a special character"                    />
                     {passwordError && (
                         <FormHelperText error>{passwordError}</FormHelperText>
                     )}
@@ -260,31 +175,7 @@ const Register = () => {
                         value={formData.confirmPassword}
                         onChange={handleChange}
                         required
-                        variant="outlined"
-                        className="bg-background-light/30"
-                        sx={{
-                            '& .MuiOutlinedInput-root': {
-                                '& fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.2)',
-                                },
-                                '&:hover fieldset': {
-                                    borderColor: 'rgba(224, 224, 224, 0.4)',
-                                },
-                            },
-                            '& .MuiInputLabel-root': {
-                                color: 'rgba(224, 224, 224, 0.7)',
-                            },
-                            '& .MuiInputBase-input': {
-                                color: 'rgb(224, 224, 224)',
-                            },
-                            '& .MuiInputBase-input::placeholder': {
-                                color: 'rgb(255, 255, 255)', // Placeholder text color set to white
-                            },
-                            '& .MuiFormHelperText-root': {
-                                color: 'rgb(255, 255, 255)', // Helper text color set to white
-                            },
-                        }}
-                    />
+                        variant="outlined"                    />
 
                     <Button
                         type="submit"
@@ -296,20 +187,16 @@ const Register = () => {
                     </Button>
                 </form>
 
-                <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-text-primary/10"></div>
-                    </div>
-                    <div className="relative flex justify-center text-sm">
-                        <span className="px-2 bg-background-dark text-text-primary/70">
-                            Or continue with
-                        </span>
-                    </div>
-                </div>
+                {GOOGLE_ENABLED && (
+                    <>
+                        <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-text-secondary">
+                            <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
+                        </div>
+                        <GoogleAuthButton />
+                    </>
+                )}
 
-                <GoogleAuthButton />
-
-                <p className="text-center text-sm text-text-primary/70">
+                <p className="text-center text-sm text-text-secondary">
                     Already have an account?{' '}
                     <Link
                         to="/login"

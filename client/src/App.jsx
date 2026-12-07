@@ -1,74 +1,84 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './components/HomePage';
-import ErrorPage from './components/error/ErrorPage';
-import NotFoundPage from './components/error/NotFoundPage';
-import Login from './components/auth/Login';
-import Register from './components/auth/Register';
-import ForgotPassword from './components/auth/ForgotPassword';
-import ResetPassword from './components/auth/ResetPassword';
-import VerifyEmail from './components/auth/VerifyEmail';
-import ShowroomPage from './components/pages/ShowroomPage';
-import VehicleDetailPage from './components/pages/VehicleDetailPage';
 import { ProfileSetupProvider } from './context/ProfileSetupContext';
-import SetupBasicInfo from './components/profile/setup/SetupBasicInfo';
-import SetupProfilePicture from './components/profile/setup/SetupProfilePicture';
-import SetupPersonalInfo from './components/profile/setup/SetupPersonalInfo';
-import SetupAddress from './components/profile/setup/SetupAddress';
-import SetupPreferences from './components/profile/setup/SetupPreferences';
 import PrivateRoute from './components/common/PrivateRoute';
-import ProfileOverview from './components/profile/ProfileOverview';
-import AccountSettings from './components/profile/AccountSettings';
-import EmailSettings from './components/profile/EmailSettings';
-import NotificationSettings from './components/profile/NotificationSettings';
-import SavedCars from './components/profile/SavedCars';
-import ActivityHistory from './components/profile/ActivityHistory';
-import Support from './components/profile/Support';
-import AdminLayout from './components/admin/layout/AdminLayout';
-import Dashboard from './components/admin/dashboard/Dashboard';
-import UsersList from './components/admin/users/UsersList';
-import VehiclesList from './components/admin/vehicles/VehiclesList';
-import VehicleForm from './components/admin/vehicles/VehicleForm';
-import AnalyticsDashboard from './components/admin/analytics/AnalyticsDashboard';
-import OrdersList from './components/admin/sales/OrdersList';
-import TransactionsList from './components/admin/sales/TransactionsList';
-import OrderDetails from './components/admin/sales/OrderDetails';
-import TransactionDetails from './components/admin/sales/TransactionDetails';
-import MyOrders from './components/order/MyOrders';
-import UserOrderDetails from './components/order/OrderDetails';
 import './App.css';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import ContentManagement from './components/admin/content/ContentManagement';
-import AdminSettings from './components/admin/settings/AdminSettings';
 import { SnackbarProvider } from 'notistack';
-import FeedbackManagement from './components/admin/feedback/FeedbackManagement';
 import AIChatBox from './components/chat/AIChatBox';
-import SalesLayout from './components/sales/layout/SalesLayout';
-import SalesDashboard from './components/sales/dashboard/SalesDashboard';
-import CustomerList from './components/sales/customers/CustomerList';
-import QuotationList from './components/sales/quotations/QuotationList';
-import SellerInquiryManagement from './components/seller/inquiries/SellerInquiryManagement';
-import SellerOrderManagement from './components/seller/orders/SellerOrderManagement';
-import SellerDiscountManagement from './components/seller/discounts/SellerDiscountManagement';
-import SellerFeedbackManagement from './components/seller/feedback/SellerFeedbackManagement';
-import SellerSettings from './components/seller/settings/SellerSettings';
+
+// Route components load on demand; the home page stays in the main bundle.
+const ErrorPage = lazy(() => import('./components/error/ErrorPage'));
+const NotFoundPage = lazy(() => import('./components/error/NotFoundPage'));
+const Login = lazy(() => import('./components/auth/Login'));
+const Register = lazy(() => import('./components/auth/Register'));
+const ForgotPassword = lazy(() => import('./components/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./components/auth/ResetPassword'));
+const VerifyEmail = lazy(() => import('./components/auth/VerifyEmail'));
+const ShowroomPage = lazy(() => import('./components/pages/ShowroomPage'));
+const VehicleDetailPage = lazy(() => import('./components/pages/VehicleDetailPage'));
+const SetupBasicInfo = lazy(() => import('./components/profile/setup/SetupBasicInfo'));
+const SetupProfilePicture = lazy(() => import('./components/profile/setup/SetupProfilePicture'));
+const SetupPersonalInfo = lazy(() => import('./components/profile/setup/SetupPersonalInfo'));
+const SetupAddress = lazy(() => import('./components/profile/setup/SetupAddress'));
+const SetupPreferences = lazy(() => import('./components/profile/setup/SetupPreferences'));
+const ProfileOverview = lazy(() => import('./components/profile/ProfileOverview'));
+const AccountSettings = lazy(() => import('./components/profile/AccountSettings'));
+const EmailSettings = lazy(() => import('./components/profile/EmailSettings'));
+const NotificationSettings = lazy(() => import('./components/profile/NotificationSettings'));
+const SavedCars = lazy(() => import('./components/profile/SavedCars'));
+const ActivityHistory = lazy(() => import('./components/profile/ActivityHistory'));
+const Support = lazy(() => import('./components/profile/Support'));
+const AdminLayout = lazy(() => import('./components/admin/layout/AdminLayout'));
+const Dashboard = lazy(() => import('./components/admin/dashboard/Dashboard'));
+const UsersList = lazy(() => import('./components/admin/users/UsersList'));
+const VehiclesList = lazy(() => import('./components/admin/vehicles/VehiclesList'));
+const VehicleForm = lazy(() => import('./components/admin/vehicles/VehicleForm'));
+const AnalyticsDashboard = lazy(() => import('./components/admin/analytics/AnalyticsDashboard'));
+const OrdersList = lazy(() => import('./components/admin/sales/OrdersList'));
+const TransactionsList = lazy(() => import('./components/admin/sales/TransactionsList'));
+const OrderDetails = lazy(() => import('./components/admin/sales/OrderDetails'));
+const TransactionDetails = lazy(() => import('./components/admin/sales/TransactionDetails'));
+const MyOrders = lazy(() => import('./components/order/MyOrders'));
+const UserOrderDetails = lazy(() => import('./components/order/OrderDetails'));
+const ContentManagement = lazy(() => import('./components/admin/content/ContentManagement'));
+const AdminSettings = lazy(() => import('./components/admin/settings/AdminSettings'));
+const FeedbackManagement = lazy(() => import('./components/admin/feedback/FeedbackManagement'));
+const SalesLayout = lazy(() => import('./components/sales/layout/SalesLayout'));
+const SalesDashboard = lazy(() => import('./components/sales/dashboard/SalesDashboard'));
+const CustomerList = lazy(() => import('./components/sales/customers/CustomerList'));
+const QuotationList = lazy(() => import('./components/sales/quotations/QuotationList'));
+const SellerInquiryManagement = lazy(() => import('./components/seller/inquiries/SellerInquiryManagement'));
+const SellerOrderManagement = lazy(() => import('./components/seller/orders/SellerOrderManagement'));
+const SellerDiscountManagement = lazy(() => import('./components/seller/discounts/SellerDiscountManagement'));
+const SellerFeedbackManagement = lazy(() => import('./components/seller/feedback/SellerFeedbackManagement'));
+const SellerSettings = lazy(() => import('./components/seller/settings/SellerSettings'));
+
+const SalesRoute = ({ children }) => (
+    <PrivateRoute>
+        {({ user }) => {
+            if (user.role !== 'sales') {
+                return <Navigate to="/" replace />;
+            }
+            return children;
+        }}
+    </PrivateRoute>
+);
+
+const PageFallback = () => (
+    <div className="grid min-h-screen place-items-center bg-background-dark">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary-light" />
+    </div>
+);
 
 const App = () => {
 
-    const SalesRoute = ({ children }) => (
-        <PrivateRoute>
-            {({ user }) => {
-                if (user.role !== 'sales') {
-                    return <Navigate to="/" replace />;
-                }
-                return children;
-            }}
-        </PrivateRoute>
-    );
 
     return (
         <SnackbarProvider maxSnack={3}>
+            <Suspense fallback={<PageFallback />}>
             <Routes>
                 {/* Public routes */}
                 <Route path="/" element={<HomePage />} />
@@ -192,6 +202,7 @@ const App = () => {
                     <Route path="settings" element={<SellerSettings />} />
                 </Route>
             </Routes>
+            </Suspense>
             <AIChatBox />
             <ToastContainer
                 position="top-right"
