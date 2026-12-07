@@ -42,7 +42,7 @@ export const getDiscountStats = async () => {
     return response.data;
 };
 
-export default {
+const sellerDiscountService = {
     getDiscounts,
     getDiscountById,
     createDiscount,
@@ -50,4 +50,6 @@ export default {
     deleteDiscount,
     updateDiscountStatus,
     getDiscountStats
-}; 
+};
+
+export default sellerDiscountService;

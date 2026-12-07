@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { 
     getInquiries, 
@@ -15,11 +15,7 @@ const SellerInquiryManagement = () => {
     const [replyText, setReplyText] = useState('');
     const [selectedInquiry, setSelectedInquiry] = useState(null);
 
-    useEffect(() => {
-        fetchInquiries();
-    }, [selectedStatus, selectedPriority]);
-
-    const fetchInquiries = async () => {
+    const fetchInquiries = useCallback(async () => {
         try {
             setLoading(true);
             const filters = {};
@@ -33,7 +29,11 @@ const SellerInquiryManagement = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [selectedStatus, selectedPriority]);
+
+    useEffect(() => {
+        fetchInquiries();
+    }, [fetchInquiries]);
 
     const handleStatusChange = async (inquiryId, newStatus) => {
         try {

@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiSend, FiMinimize2, FiMaximize2, FiX } from 'react-icons/fi';
 import { RiRobot2Line } from 'react-icons/ri';
 import geminiService from '../../services/geminiService';
-import { useAuth } from '../../context/AuthContext';
 import ReactMarkdown from 'react-markdown';
 
 const AIChatBox = () => {
@@ -13,7 +12,6 @@ const AIChatBox = () => {
     const [inputMessage, setInputMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef(null);
-    const { user } = useAuth();
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -48,7 +46,7 @@ const AIChatBox = () => {
         } catch (error) {
             const errorMessage = {
                 type: 'error',
-                content: 'Sorry, I encountered an error. Please try again.',
+                content: error.response?.data?.message || 'Sorry, I encountered an error. Please try again.',
                 timestamp: new Date().toISOString()
             };
             setMessages(prev => [...prev, errorMessage]);

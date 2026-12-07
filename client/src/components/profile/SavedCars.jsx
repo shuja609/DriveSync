@@ -1,20 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Search as SearchIcon,
-    Sort as SortIcon,
-    FilterList as FilterIcon,
-    Favorite,
-    DirectionsCar,
-    LocalGasStation,
-    Speed,
-    Settings,
-    Delete as DeleteIcon,
-    NavigateNext as NextIcon,
-    NavigateBefore as PrevIcon,
-    Close as CloseIcon
-} from '@mui/icons-material';
+import { Search as SearchIcon, FilterList as FilterIcon, DirectionsCar, LocalGasStation, Speed, Settings, Delete as DeleteIcon, NavigateNext as NextIcon, NavigateBefore as PrevIcon, Close as CloseIcon } from '@mui/icons-material';
 import userService from '../../services/userService';
 import { toast } from 'react-toastify';
 import ProfileLayout from './ProfileLayout';

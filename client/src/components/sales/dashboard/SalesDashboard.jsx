@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiUsers, FiDollarSign, FiCalendar, FiTrendingUp, FiTrendingDown, FiShoppingBag, FiMessageSquare, FiStar } from 'react-icons/fi';
+import { FiUsers, FiCalendar, FiTrendingUp, FiTrendingDown, FiShoppingBag, FiMessageSquare, FiStar } from 'react-icons/fi';
 import dashboardService from '../../../services/dashboardService';
 
 const StatCard = ({ icon: Icon, title, value, trend }) => {

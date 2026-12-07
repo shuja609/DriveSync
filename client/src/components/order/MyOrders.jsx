@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -149,11 +149,7 @@ const MyOrders = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const { enqueueSnackbar } = useSnackbar();
 
-    useEffect(() => {
-        fetchOrders();
-    }, []);
-
-    const fetchOrders = async () => {
+    const fetchOrders = useCallback(async () => {
         try {
             const response = await orderService.getUserOrders();
             setOrders(response.data || []);
@@ -162,7 +158,11 @@ const MyOrders = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [enqueueSnackbar]);
+
+    useEffect(() => {
+        fetchOrders();
+    }, [fetchOrders]);
 
     const filteredOrders = orders
         .filter(order => {

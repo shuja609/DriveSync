@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiUser, FiMail, FiLock, FiBell, FiGlobe, FiDollarSign } from 'react-icons/fi';
+import { FiUser, FiLock, FiBell, FiDollarSign } from 'react-icons/fi';
 
 const SellerSettings = () => {
     const [activeTab, setActiveTab] = useState('profile');

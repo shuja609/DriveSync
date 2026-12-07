@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
     Table, 
     TableBody, 
@@ -50,15 +50,12 @@ const UsersList = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const [userToDelete, setUserToDelete] = useState(null);
 
-    useEffect(() => {
-        loadUsers();
-    }, []);
-
-    const loadUsers = async () => {
+    const loadUsers = useCallback(async () => {
         try {
             setLoading(true);
             setError('');
-            const response = await userService.getUsers(filters);
+            // Filtering happens client-side (see filteredUsers), so load everything once
+            const response = await userService.getUsers();
             if (response.success) {
                 setUsers(response.users);
             } else {
@@ -70,7 +67,11 @@ const UsersList = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        loadUsers();
+    }, [loadUsers]);
 
     const handleFilterChange = (e) => {
         const { name, value } = e.target;

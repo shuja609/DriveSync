@@ -36,11 +36,13 @@ export const getFeedbackStats = async () => {
     return response.data;
 };
 
-export default {
+const sellerFeedbackService = {
     getFeedback,
     getFeedbackById,
     updateFeedbackStatus,
     updateFeedbackPriority,
     respondToFeedback,
     getFeedbackStats
-}; 
+};
+
+export default sellerFeedbackService;

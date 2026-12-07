@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import {
@@ -27,11 +27,7 @@ const TransactionDetails = () => {
     const [loading, setLoading] = useState(true);
     const [showRefundForm, setShowRefundForm] = useState(false);
 
-    useEffect(() => {
-        fetchTransactionDetails();
-    }, [id]);
-
-    const fetchTransactionDetails = async () => {
+    const fetchTransactionDetails = useCallback(async () => {
         try {
             const data = await transactionService.getTransaction(id);
             setTransaction(data);
@@ -40,7 +36,11 @@ const TransactionDetails = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id, enqueueSnackbar]);
+
+    useEffect(() => {
+        fetchTransactionDetails();
+    }, [fetchTransactionDetails]);
 
     const getStatusColor = (status) => {
         switch (status) {

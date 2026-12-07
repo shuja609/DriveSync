@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { FiMessageSquare, FiAlertCircle, FiCheckCircle, FiClock } from 'react-icons/fi';
+import { FiMessageSquare } from 'react-icons/fi';
 import sellerFeedbackService from '../../../services/sellerFeedbackService';
 
 const SellerFeedbackManagement = () => {
@@ -16,12 +16,7 @@ const SellerFeedbackManagement = () => {
         priority: 'all'
     });
 
-    useEffect(() => {
-        fetchFeedback();
-        fetchStats();
-    }, [filters]);
-
-    const fetchFeedback = async () => {
+    const fetchFeedback = useCallback(async () => {
         try {
             setLoading(true);
             const queryFilters = {};
@@ -36,7 +31,12 @@ const SellerFeedbackManagement = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [filters]);
+
+    useEffect(() => {
+        fetchFeedback();
+        fetchStats();
+    }, [fetchFeedback]);
 
     const fetchStats = async () => {
         try {

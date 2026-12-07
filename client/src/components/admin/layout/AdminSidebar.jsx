@@ -1,17 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { 
-    FiHome,
-    FiUsers,
-    FiTruck,
-    FiShoppingCart,
-    FiBarChart2,
-    FiVideo,
-    FiSettings,
-    FiDollarSign,
-    FiMessageSquare,
-    FiX
-} from 'react-icons/fi';
+import { FiHome, FiUsers, FiTruck, FiBarChart2, FiVideo, FiSettings, FiDollarSign, FiMessageSquare, FiX } from 'react-icons/fi';
 import { useAuth } from '../../../context/AuthContext';
 import { IconButton } from '@mui/material';
 

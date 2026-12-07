@@ -4,18 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import Header from '../header/Header';
 import PublicHeader from '../layout/Header';
 import Footer from '../layout/Footer';
-import {
-    Search as SearchIcon,
-    Sort as SortIcon,
-    FilterList as FilterIcon,
-    DirectionsCar,
-    Speed,
-    LocalGasStation,
-    Settings,
-    Close as CloseIcon,
-    NavigateNext as NextIcon,
-    NavigateBefore as PrevIcon
-} from '@mui/icons-material';
+import { Search as SearchIcon, FilterList as FilterIcon, DirectionsCar, Speed, LocalGasStation, Settings, Close as CloseIcon, NavigateNext as NextIcon, NavigateBefore as PrevIcon } from '@mui/icons-material';
 import vehicleService from '../../services/vehicleService';
 import { useNavigate } from 'react-router-dom';
 

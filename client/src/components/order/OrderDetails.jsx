@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -77,11 +77,7 @@ const OrderDetails = () => {
     const [loading, setLoading] = useState(true);
     const [showPaymentForm, setShowPaymentForm] = useState(false);
 
-    useEffect(() => {
-        fetchOrderDetails();
-    }, [id]);
-
-    const fetchOrderDetails = async () => {
+    const fetchOrderDetails = useCallback(async () => {
         try {
             const response = await orderService.getOrderById(id);
             setOrder(response.data);
@@ -91,7 +87,11 @@ const OrderDetails = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id, enqueueSnackbar, navigate]);
+
+    useEffect(() => {
+        fetchOrderDetails();
+    }, [fetchOrderDetails]);
 
     const handlePaymentSuccess = async (paymentData) => {
         setShowPaymentForm(false);

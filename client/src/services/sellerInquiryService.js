@@ -30,10 +30,12 @@ export const respondToInquiry = async (inquiryId, message) => {
     return response.data;
 };
 
-export default {
+const sellerInquiryService = {
     getInquiries,
     getInquiryById,
     updateInquiryStatus,
     updateInquiryPriority,
     respondToInquiry
-}; 
+};
+
+export default sellerInquiryService;

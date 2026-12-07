@@ -56,7 +56,7 @@ export const updateFinancingDetails = async (orderId, financingData) => {
     return response.data;
 };
 
-export default {
+const sellerOrderService = {
     getOrders,
     getOrderById,
     updateOrderStatus,
@@ -65,4 +65,6 @@ export default {
     addOrderNote,
     uploadOrderDocument,
     updateFinancingDetails
-}; 
+};
+
+export default sellerOrderService;

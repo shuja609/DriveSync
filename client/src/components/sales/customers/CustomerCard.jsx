@@ -6,7 +6,7 @@ import InteractionHistory from './InteractionHistory';
 import customerService from '../../../services/customerService';
 import { toast } from 'react-toastify';
 
-const DeleteConfirmationModal = ({ customer, onClose, onConfirm }) => {
+const DeleteConfirmationModal = ({ customer, onClose, onConfirm, isDeleting }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
             <motion.div
@@ -46,9 +46,10 @@ const DeleteConfirmationModal = ({ customer, onClose, onConfirm }) => {
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={onConfirm}
-                        className="px-4 py-2 bg-red-500 text-white rounded-lg shadow-md hover:bg-red-600 transition-colors"
+                        disabled={isDeleting}
+                        className="px-4 py-2 bg-red-500 text-white rounded-lg shadow-md hover:bg-red-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        Delete
+                        {isDeleting ? 'Deleting…' : 'Delete'}
                     </motion.button>
                 </div>
             </motion.div>
@@ -187,6 +188,7 @@ const CustomerCard = ({ customer, viewMode, onRefresh }) => {
                             customer={customer}
                             onClose={() => setShowDeleteModal(false)}
                             onConfirm={handleDelete}
+                            isDeleting={isDeleting}
                         />
                     )}
                     {showInteractionModal && (
@@ -316,6 +318,7 @@ const CustomerCard = ({ customer, viewMode, onRefresh }) => {
                         customer={customer}
                         onClose={() => setShowDeleteModal(false)}
                         onConfirm={handleDelete}
+                        isDeleting={isDeleting}
                     />
                 )}
                 {showInteractionModal && (

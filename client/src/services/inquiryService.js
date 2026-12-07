@@ -104,4 +104,6 @@ class InquiryService {
     }
 }
 
-export default new InquiryService(); 
+const inquiryService = new InquiryService();
+
+export default inquiryService; 

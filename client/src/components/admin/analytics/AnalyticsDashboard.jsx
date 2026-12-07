@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { FiDownload } from 'react-icons/fi';
 import SalesChart from './charts/SalesChart';
 import UserMetrics from './metrics/UserMetrics';
@@ -14,11 +14,7 @@ const AnalyticsDashboard = () => {
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        fetchAnalyticsData();
-    }, [timeRange]);
-
-    const fetchAnalyticsData = async () => {
+    const fetchAnalyticsData = useCallback(async () => {
         try {
             setLoading(true);
             const response = await analyticsService.getAnalytics(timeRange);
@@ -30,7 +26,11 @@ const AnalyticsDashboard = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [timeRange]);
+
+    useEffect(() => {
+        fetchAnalyticsData();
+    }, [fetchAnalyticsData]);
 
     const handleExportData = async (format) => {
         try {

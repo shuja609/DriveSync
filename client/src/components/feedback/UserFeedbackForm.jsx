@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const UserFeedbackForm = ({ isOpen, onClose }) => {
-    const { user, isAuthenticated } = useAuth();
+    const { isAuthenticated } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
     const navigate = useNavigate();
     const [formData, setFormData] = useState({

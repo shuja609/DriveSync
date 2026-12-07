@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './components/HomePage';
-import Footer from './components/layout/Footer';
 import ErrorPage from './components/error/ErrorPage';
 import NotFoundPage from './components/error/NotFoundPage';
 import Login from './components/auth/Login';
@@ -42,14 +41,13 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import ContentManagement from './components/admin/content/ContentManagement';
 import AdminSettings from './components/admin/settings/AdminSettings';
-import { SnackbarProvider, useSnackbar } from 'notistack';
+import { SnackbarProvider } from 'notistack';
 import FeedbackManagement from './components/admin/feedback/FeedbackManagement';
 import AIChatBox from './components/chat/AIChatBox';
 import SalesLayout from './components/sales/layout/SalesLayout';
 import SalesDashboard from './components/sales/dashboard/SalesDashboard';
 import CustomerList from './components/sales/customers/CustomerList';
 import QuotationList from './components/sales/quotations/QuotationList';
-import CreateQuotationModal from './components/sales/quotations/CreateQuotationModal';
 import SellerInquiryManagement from './components/seller/inquiries/SellerInquiryManagement';
 import SellerOrderManagement from './components/seller/orders/SellerOrderManagement';
 import SellerDiscountManagement from './components/seller/discounts/SellerDiscountManagement';
@@ -57,8 +55,6 @@ import SellerFeedbackManagement from './components/seller/feedback/SellerFeedbac
 import SellerSettings from './components/seller/settings/SellerSettings';
 
 const App = () => {
-    const [errors, setErrors] = useState({});
-    const { enqueueSnackbar } = useSnackbar();
 
     const SalesRoute = ({ children }) => (
         <PrivateRoute>

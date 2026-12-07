@@ -42,12 +42,11 @@ import OrderForm from '../order/OrderForm';
 const VehicleDetailPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { isAuthenticated, user } = useAuth();
+    const { isAuthenticated } = useAuth();
     const [vehicle, setVehicle] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [activeImage, setActiveImage] = useState(0);
-    const [showGallery, setShowGallery] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
     const [savingInProgress, setSavingInProgress] = useState(false);
     const [showBookingForm, setShowBookingForm] = useState(false);
@@ -251,8 +250,7 @@ const VehicleDetailPage = () => {
                     <div>
                         {/* Main Image */}
                         <motion.div 
-                            className="relative aspect-[16/9] rounded-lg overflow-hidden cursor-pointer mb-4"
-                            onClick={() => setShowGallery(true)}
+                            className="relative aspect-[16/9] rounded-lg overflow-hidden mb-4"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                         >

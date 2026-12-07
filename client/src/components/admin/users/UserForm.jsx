@@ -60,7 +60,7 @@ const UserForm = ({ open, onClose, user = null, onSuccess }) => {
         setError('');
 
         // Validate email and password
-        if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(formData.email)) {
+        if (!/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/.test(formData.email)) {
             setError('Invalid email format');
             setLoading(false);
             return;

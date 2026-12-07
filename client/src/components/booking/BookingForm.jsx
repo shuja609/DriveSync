@@ -3,13 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
 import bookingService from '../../services/bookingService';
-import {
-    CalendarToday,
-    DirectionsCar,
-    LocationOn,
-    Payment,
-    AccessTime
-} from '@mui/icons-material';
 
 const BookingForm = ({ vehicleId, onClose }) => {
     const { isAuthenticated, user } = useAuth();

@@ -1,15 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { FiUpload, FiMessageSquare, FiDollarSign, FiTruck } from 'react-icons/fi';
-import { 
-    getOrders,
-    updateOrderStatus,
-    updatePaymentStatus,
-    updateDeliveryStatus,
-    addOrderNote,
-    uploadOrderDocument,
-    updateFinancingDetails
-} from '../../../services/sellerOrderService';
+import { getOrders, updateOrderStatus, updatePaymentStatus, updateDeliveryStatus, addOrderNote, uploadOrderDocument } from '../../../services/sellerOrderService';
 
 const SellerOrderManagement = () => {
     const [orders, setOrders] = useState([]);
@@ -24,11 +16,7 @@ const SellerOrderManagement = () => {
         deliveryStatus: 'all'
     });
 
-    useEffect(() => {
-        fetchOrders();
-    }, [filters]);
-
-    const fetchOrders = async () => {
+    const fetchOrders = useCallback(async () => {
         try {
             setLoading(true);
             const queryFilters = {};
@@ -43,7 +31,11 @@ const SellerOrderManagement = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [filters]);
+
+    useEffect(() => {
+        fetchOrders();
+    }, [fetchOrders]);
 
     const handleStatusChange = async (orderId, newStatus) => {
         try {

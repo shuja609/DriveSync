@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCloudinary } from '../../../hooks/useCloudinary';
 import vehicleService from '../../../services/vehicleService';
@@ -126,13 +126,7 @@ const VehicleForm = () => {
     });
     const [errors, setErrors] = useState({});
 
-    useEffect(() => {
-        if (isEditing) {
-            fetchVehicle();
-        }
-    }, [id]);
-
-    const fetchVehicle = async () => {
+    const fetchVehicle = useCallback(async () => {
         setLoading(true);
         try {
             const data = await vehicleService.getVehicle(id);
@@ -154,7 +148,13 @@ const VehicleForm = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id]);
+
+    useEffect(() => {
+        if (isEditing) {
+            fetchVehicle();
+        }
+    }, [isEditing, fetchVehicle]);
 
     const handleChange = (e) => {
         const { name, value, type } = e.target;

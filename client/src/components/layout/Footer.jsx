@@ -18,15 +18,9 @@ const Footer = () => {
                         </p>
                         <div className="flex space-x-4">
                             {/* Social Media Links */}
-                            <a href="#" className="text-text-primary/70 hover:text-primary-light">
-                                Facebook
-                            </a>
-                            <a href="#" className="text-text-primary/70 hover:text-primary-light">
-                                Twitter
-                            </a>
-                            <a href="#" className="text-text-primary/70 hover:text-primary-light">
-                                Instagram
-                            </a>
+                            <span className="text-text-primary/70 hover:text-primary-light">Facebook</span>
+                            <span className="text-text-primary/70 hover:text-primary-light">Twitter</span>
+                            <span className="text-text-primary/70 hover:text-primary-light">Instagram</span>
                         </div>
                     </div>
 

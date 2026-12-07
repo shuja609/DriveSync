@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { FiBell, FiMail, FiUser, FiLogOut, FiMenu } from 'react-icons/fi';
+import { FiBell, FiMail, FiLogOut, FiMenu } from 'react-icons/fi';
 import { useAuth } from '../../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const SalesHeader = ({ onMenuClick }) => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
-    const [showMobileMenu, setShowMobileMenu] = useState(false);
 
     const handleLogout = () => {
         logout();

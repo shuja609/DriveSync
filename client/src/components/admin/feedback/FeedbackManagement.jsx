@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     Table,
     TableBody,
@@ -22,15 +22,10 @@ import {
     InputLabel,
     Select,
     MenuItem,
-    CircularProgress
+    CircularProgress,
+    Alert
 } from '@mui/material';
-import {
-    CheckCircle as CheckCircleIcon,
-    Cancel as CancelIcon,
-    Flag as FlagIcon,
-    Message as MessageIcon,
-    Close as CloseIcon,
-} from '@mui/icons-material';
+import { Flag as FlagIcon, Message as MessageIcon, Close as CloseIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import * as feedbackService from '../../../services/feedbackService';
 
@@ -51,7 +46,7 @@ const FeedbackManagement = () => {
 
     const { enqueueSnackbar } = useSnackbar();
 
-    const fetchFeedback = async () => {
+    const fetchFeedback = useCallback(async () => {
         try {
             setLoading(true);
             const data = await feedbackService.getAllFeedback(page, 10, filters);
@@ -63,11 +58,11 @@ const FeedbackManagement = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, filters, enqueueSnackbar]);
 
     useEffect(() => {
         fetchFeedback();
-    }, [page, filters]);
+    }, [fetchFeedback]);
 
     const handleOpenDialog = (feedbackItem) => {
         setSelectedFeedback(feedbackItem);
@@ -156,6 +151,11 @@ const FeedbackManagement = () => {
 
     return (
         <div className="p-6">
+            {error && (
+                <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
+                    {error}
+                </Alert>
+            )}
             <Typography variant="h4" component="h1" gutterBottom>
                 Feedback Management
             </Typography>

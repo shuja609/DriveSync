@@ -1,11 +1,6 @@
 import React from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { 
-    NotificationsNone, 
-    Settings, 
-    ExitToApp,
-    Search as SearchIcon
-} from '@mui/icons-material';
+import { NotificationsNone, Settings, ExitToApp } from '@mui/icons-material';
 import { IconButton, Tooltip } from '@mui/material';
 
 const AdminHeader = () => {

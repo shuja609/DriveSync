@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useSnackbar } from 'notistack';
-import { FiUser, FiMapPin, FiPhone, FiSave } from 'react-icons/fi';
+import { FiUser, FiMapPin, FiSave } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import accountService from '../../services/accountService';
 import ProfileLayout from './ProfileLayout';
@@ -34,11 +34,7 @@ const AccountSettings = () => {
         }
     });
 
-    useEffect(() => {
-        fetchAccountSettings();
-    }, []);
-
-    const fetchAccountSettings = async () => {
+    const fetchAccountSettings = useCallback(async () => {
         try {
             const response = await accountService.getAccountSettings();
             const userData = response.data;
@@ -68,10 +64,14 @@ const AccountSettings = () => {
         } catch (error) {
             enqueueSnackbar(error.message || 'Failed to fetch account settings', { variant: 'error' });
         }
-    };
+    }, [enqueueSnackbar]);
+
+    useEffect(() => {
+        fetchAccountSettings();
+    }, [fetchAccountSettings]);
 
     const handleChange = (e) => {
-        const { name, value, type, checked } = e.target;
+        const { name, value, checked } = e.target;
         
         if (name.startsWith('address.')) {
             const addressField = name.split('.')[1];
@@ -127,10 +127,10 @@ const AccountSettings = () => {
             });
 
             // Update address
-            const addressResponse = await accountService.updateAddress(formData.address);
+            await accountService.updateAddress(formData.address);
 
             // Update preferences
-            const preferencesResponse = await accountService.updatePreferences(formData.preferences);
+            await accountService.updatePreferences(formData.preferences);
 
             // Update user context with the latest data
             setUser({ ...user, ...personalInfoResponse.data });

@@ -20,7 +20,7 @@ const getCustomerInteractions = async (customerId) => {
         if (error.response) {
             throw error.response.data;
         }
-        throw { success: false, message: error.message };
+        throw new Error(error.message);
     }
 };
 

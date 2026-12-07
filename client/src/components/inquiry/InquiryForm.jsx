@@ -3,12 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
 import inquiryService from '../../services/inquiryService';
-import {
-    Email,
-    Phone,
-    Person,
-    Help
-} from '@mui/icons-material';
 
 const InquiryForm = ({ vehicleId, onClose }) => {
     const { isAuthenticated, user } = useAuth();

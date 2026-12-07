@@ -21,7 +21,7 @@ const getCustomers = async () => {
             // console.error('Error response:', error.response.data);
             throw error.response.data;
         }
-        throw { success: false, message: error.message };
+        throw new Error(error.message);
     }
 };
 
@@ -35,7 +35,7 @@ const getCustomer = async (id) => {
         if (error.response) {
             throw error.response.data;
         }
-        throw { success: false, message: error.message };
+        throw new Error(error.message);
     }
 };
 
@@ -49,7 +49,7 @@ const createCustomer = async (customerData) => {
         if (error.response) {
             throw error.response.data;
         }
-        throw { success: false, message: error.message };
+        throw new Error(error.message);
     }
 };
 
@@ -63,7 +63,7 @@ const updateCustomer = async (id, customerData) => {
         if (error.response) {
             throw error.response.data;
         }
-        throw { success: false, message: error.message };
+        throw new Error(error.message);
     }
 };
 
@@ -77,7 +77,7 @@ const deleteCustomer = async (id) => {
         if (error.response) {
             throw error.response.data;
         }
-        throw { success: false, message: error.message };
+        throw new Error(error.message);
     }
 };
 

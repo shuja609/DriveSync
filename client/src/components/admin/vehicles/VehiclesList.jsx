@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch } from 'react-icons/fi';
 import vehicleService from '../../../services/vehicleService';
@@ -30,16 +30,12 @@ const VehiclesList = () => {
         vehicleTitle: ''
     });
 
-    // Debounced fetch function
-    const debouncedFetch = useCallback(
-        debounce((filters) => {
-            fetchVehicles(filters);
-        }, 500),
-        []
-    );
+    // Latest filters, so the memoised fetch below never sees stale state
+    const filtersRef = useRef(filters);
+    filtersRef.current = filters;
 
-    // Fetch vehicles with current filters
-    const fetchVehicles = async (currentFilters = filters) => {
+    // Fetch vehicles with the given (default: current) filters
+    const fetchVehicles = useCallback(async (currentFilters = filtersRef.current) => {
         try {
             setLoading(true);
             const response = await vehicleService.getVehicles(currentFilters);
@@ -51,7 +47,15 @@ const VehiclesList = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    // Debounced fetch for the search box
+    const searchTimer = useRef(null);
+    const debouncedFetch = useCallback((nextFilters) => {
+        clearTimeout(searchTimer.current);
+        searchTimer.current = setTimeout(() => fetchVehicles(nextFilters), 500);
+    }, [fetchVehicles]);
+    useEffect(() => () => clearTimeout(searchTimer.current), []);
 
     // Handle filter changes
     const handleFilterChange = (e) => {
@@ -71,23 +75,10 @@ const VehiclesList = () => {
         }
     };
 
-    // Debounce helper function
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
-
-    // Effect to fetch vehicles on initial load
+    // Initial load (fetchVehicles is stable, so this runs once on mount)
     useEffect(() => {
         fetchVehicles();
-    }, []); // Only run on mount
+    }, [fetchVehicles]);
 
     // Handle delete
     const handleDelete = async () => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import {
@@ -32,11 +32,7 @@ const OrderDetails = () => {
     const [showPaymentDialog, setShowPaymentDialog] = useState(false);
     const [showCancelDialog, setShowCancelDialog] = useState(false);
 
-    useEffect(() => {
-        fetchOrderDetails();
-    }, [id]);
-
-    const fetchOrderDetails = async () => {
+    const fetchOrderDetails = useCallback(async () => {
         try {
             const data = await orderService.getOrder(id);
             setOrder(data);
@@ -45,7 +41,11 @@ const OrderDetails = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id, enqueueSnackbar]);
+
+    useEffect(() => {
+        fetchOrderDetails();
+    }, [fetchOrderDetails]);
 
     const handlePaymentComplete = async (result) => {
         enqueueSnackbar('Payment processed successfully', { variant: 'success' });

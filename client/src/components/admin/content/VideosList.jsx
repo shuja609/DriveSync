@@ -1,26 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import {
-    Box,
-    Button,
-    Card,
-    CardContent,
-    CardActions,
-    Grid,
-    Typography,
-    IconButton,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    TextField,
-    Select,
-    MenuItem,
-    FormControl,
-    InputLabel,
-    FormHelperText,
-    CircularProgress,
-    Alert
-} from '@mui/material';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Box, Button, Card, CardContent, CardActions, Grid, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Select, MenuItem, FormControl, InputLabel, FormHelperText, CircularProgress, Alert } from '@mui/material';
 import {
     Add as AddIcon,
     Edit as EditIcon,
@@ -42,13 +21,13 @@ const VideosList = () => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [videoToDelete, setVideoToDelete] = useState(null);
     
-    const [filters, setFilters] = useState({
+    const [filters] = useState({
         type: '',
         category: '',
         search: ''
     });
-    const [sort, setSort] = useState('createdAt');
-    const [order, setOrder] = useState('desc');
+    const [sort] = useState('createdAt');
+    const [order] = useState('desc');
 
     const [formData, setFormData] = useState({
         title: '',
@@ -63,11 +42,7 @@ const VideosList = () => {
     const videoTypes = ['tutorial', 'demo', 'review', 'maintenance', 'feature_showcase'];
     const videoCategories = ['sedan', 'suv', 'truck', 'sports', 'luxury', 'electric', 'hybrid', 'general'];
 
-    useEffect(() => {
-        fetchVideos();
-    }, [filters, sort, order]);
-
-    const fetchVideos = async () => {
+    const fetchVideos = useCallback(async () => {
         try {
             setLoading(true);
             const response = await contentService.getAllVideos({
@@ -82,7 +57,11 @@ const VideosList = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [filters, sort, order, enqueueSnackbar]);
+
+    useEffect(() => {
+        fetchVideos();
+    }, [fetchVideos]);
 
     const validateForm = () => {
         const newErrors = {};
@@ -273,6 +252,11 @@ const VideosList = () => {
 
     return (
         <Box>
+            {error && (
+                <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
+                    {error}
+                </Alert>
+            )}
             <Box display="flex" justifyContent="flex-end" mb={3}>
                 <Button
                     variant="contained"

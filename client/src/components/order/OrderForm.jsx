@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
 import orderService from '../../services/orderService';
 
 const OrderForm = ({ vehicle, onClose }) => {
     const { isAuthenticated, user } = useAuth();
-    const [showForm, setShowForm] = useState(false);
     const [formData, setFormData] = useState({
         paymentMethod: '',
         shippingDetails: {

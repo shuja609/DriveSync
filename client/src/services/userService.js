@@ -10,8 +10,15 @@ const userApi = axios.create({
     }
 });
 
+const adminApi = axios.create({
+    baseURL: `${API_URL}/admin`,
+    headers: {
+        'Content-Type': 'application/json'
+    }
+});
+
 // Add auth token to requests
-userApi.interceptors.request.use((config) => {
+const attachToken = (config) => {
     const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
     if (userData) {
         try {
@@ -24,7 +31,9 @@ userApi.interceptors.request.use((config) => {
         }
     }
     return config;
-});
+};
+userApi.interceptors.request.use(attachToken);
+adminApi.interceptors.request.use(attachToken);
 
 class UserService {
     // Get saved cars
@@ -67,6 +76,60 @@ class UserService {
         }
     }
 
+    // ----- Admin user management (/api/admin/users) -----
+
+    async getUsers(filters = {}) {
+        try {
+            const response = await adminApi.get('/users', { params: filters });
+            return response.data;
+        } catch (error) {
+            throw this.handleError(error);
+        }
+    }
+
+    async createUser(userData) {
+        try {
+            const response = await adminApi.post('/users', userData);
+            return response.data;
+        } catch (error) {
+            throw this.handleError(error);
+        }
+    }
+
+    // Updates profile fields, then the role if one is given (role changes use
+    // their own endpoint on the server).
+    async updateUser(userId, userData) {
+        try {
+            const { role, ...profile } = userData;
+            const response = await adminApi.put(`/users/${userId}`, profile);
+            if (role) {
+                const roleResponse = await adminApi.put(`/users/${userId}/role`, { role });
+                return roleResponse.data;
+            }
+            return response.data;
+        } catch (error) {
+            throw this.handleError(error);
+        }
+    }
+
+    async updateUserStatus(userId, status) {
+        try {
+            const response = await adminApi.put(`/users/${userId}/status`, { status });
+            return response.data;
+        } catch (error) {
+            throw this.handleError(error);
+        }
+    }
+
+    async deleteUser(userId) {
+        try {
+            const response = await adminApi.delete(`/users/${userId}`);
+            return response.data;
+        } catch (error) {
+            throw this.handleError(error);
+        }
+    }
+
     // Error handler
     handleError(error) {
         let errorMessage = 'An unexpected error occurred';
@@ -88,4 +151,6 @@ class UserService {
     }
 }
 
-export default new UserService(); 
+const userService = new UserService();
+
+export default userService; 

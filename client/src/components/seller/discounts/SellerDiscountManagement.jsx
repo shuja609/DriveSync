@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { FiPlus, FiEdit2, FiTrash2, FiCalendar, FiTag, FiPercent } from 'react-icons/fi';
 import sellerDiscountService from '../../../services/sellerDiscountService';
@@ -34,12 +34,7 @@ const SellerDiscountManagement = () => {
 
     const [formData, setFormData] = useState(initialFormState);
 
-    useEffect(() => {
-        fetchDiscounts();
-        fetchStats();
-    }, [filters]);
-
-    useEffect(() => {
+useEffect(() => {
         if (selectedDiscount) {
             setFormData({
                 ...selectedDiscount,
@@ -57,7 +52,7 @@ const SellerDiscountManagement = () => {
         }
     }, [selectedDiscount]);
 
-    const fetchDiscounts = async () => {
+    const fetchDiscounts = useCallback(async () => {
         try {
             setLoading(true);
             const queryFilters = {};
@@ -71,7 +66,12 @@ const SellerDiscountManagement = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [filters]);
+
+    useEffect(() => {
+        fetchDiscounts();
+        fetchStats();
+    }, [fetchDiscounts]);
 
     const fetchStats = async () => {
         try {
