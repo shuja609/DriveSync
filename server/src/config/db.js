@@ -1,16 +1,11 @@
 const mongoose = require('mongoose');
+const keys = require('./keys');
 
-// Database connection URL - replace with your actual MongoDB URL
-const dbURL = process.env.MONGODB_URI || 'mongodb://localhost:27017/DriveSync2';
-
-const connectDB = async () => {
-    try {
-        await mongoose.connect(dbURL);
-        console.log('MongoDB connected successfully');
-    } catch (error) {
-        console.error('MongoDB connection error:', error);
-        process.exit(1); // Exit process with failure
-    }
+const connectDB = async (url = keys.database.url) => {
+    await mongoose.connect(url);
+    const { host, name } = mongoose.connection;
+    console.log(`MongoDB connected (${host}/${name})`);
+    return mongoose.connection;
 };
 
 module.exports = connectDB;

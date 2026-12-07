@@ -1,11 +1,25 @@
 const Order = require('../models/Order');
 const Transaction = require('../models/Transaction');
 
+const PAYMENT_METHODS = ['bank_transfer', 'cash', 'financing'];
+
+// This is a simulated gateway (no real money moves). The failure rate can be
+// tuned with PAYMENT_SIMULATED_FAILURE_RATE (0..1, default 0.1).
+const simulatedFailureRate = () => {
+    const rate = parseFloat(process.env.PAYMENT_SIMULATED_FAILURE_RATE);
+    return Number.isFinite(rate) ? Math.min(Math.max(rate, 0), 1) : 0.1;
+};
+const simulatedDelayMs = () => (process.env.NODE_ENV === 'test' ? 0 : 1500);
+
 // Process payment
 exports.processPayment = async (req, res) => {
     try {
         const { orderId } = req.params;
-        const { paymentMethod, amount } = req.body;
+        const { paymentMethod } = req.body;
+
+        if (!PAYMENT_METHODS.includes(paymentMethod)) {
+            return res.status(400).json({ message: 'Invalid payment method' });
+        }
 
         // Find the order
         const order = await Order.findById(orderId);
@@ -13,11 +27,25 @@ exports.processPayment = async (req, res) => {
             return res.status(404).json({ message: 'Order not found' });
         }
 
-        // Simulate payment processing delay
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        // Only the customer who placed the order (or an admin) may pay for it
+        if (!req.user.isAdmin && order.userId.toString() !== req.user.id) {
+            return res.status(403).json({ message: 'Not authorized to pay for this order' });
+        }
 
-        // Mock payment success (90% success rate)
-        const isSuccessful = Math.random() < 0.9;
+        if (order.paymentDetails && order.paymentDetails.status === 'completed') {
+            return res.status(409).json({ message: 'This order has already been paid' });
+        }
+        if (order.status === 'cancelled') {
+            return res.status(400).json({ message: 'Cannot pay for a cancelled order' });
+        }
+
+        // The amount charged always comes from the order, never from the client
+        const amount = order.amount;
+
+        // Simulate payment processing delay
+        await new Promise(resolve => setTimeout(resolve, simulatedDelayMs()));
+
+        const isSuccessful = Math.random() >= simulatedFailureRate();
 
         if (!isSuccessful) {
             return res.status(400).json({ message: 'Payment failed. Please try again.' });
@@ -87,8 +115,7 @@ exports.processPayment = async (req, res) => {
     } catch (error) {
         console.error('Payment processing error:', error);
         res.status(500).json({
-            message: 'Error processing payment',
-            error: error.message
+            message: 'Error processing payment'
         });
     }
 };
@@ -104,7 +131,7 @@ exports.getPaymentStatus = async (req, res) => {
         }
 
         // Check if user is authorized
-        if (req.user.role !== 'admin' && order.userId.toString() !== req.user.id.toString()) {
+        if (!req.user.isAdmin && order.userId.toString() !== req.user.id) {
             return res.status(403).json({ message: 'Not authorized to view this payment' });
         }
 
@@ -125,8 +152,7 @@ exports.getPaymentStatus = async (req, res) => {
     } catch (error) {
         console.error('Error getting payment status:', error);
         res.status(500).json({
-            message: 'Error getting payment status',
-            error: error.message
+            message: 'Error getting payment status'
         });
     }
 }; 

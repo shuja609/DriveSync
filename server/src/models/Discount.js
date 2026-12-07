@@ -78,7 +78,6 @@ const discountSchema = new mongoose.Schema({
 });
 
 // Indexes for faster queries
-discountSchema.index({ code: 1 }, { unique: true });
 discountSchema.index({ status: 1, startDate: 1, endDate: 1 });
 discountSchema.index({ 'conditions.vehicleTypes': 1 });
 discountSchema.index({ 'conditions.brands': 1 });

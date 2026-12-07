@@ -305,7 +305,6 @@ userSchema.methods.createEmailVerificationToken = function() {
 };
 
 // Indexes for better query performance
-userSchema.index({ email: 1 });
 userSchema.index({ 'socialLogin.google.id': 1 });
 userSchema.index({ 'socialLogin.facebook.id': 1 });
 userSchema.index({ 'socialLogin.twitter.id': 1 });

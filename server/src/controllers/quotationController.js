@@ -1,7 +1,7 @@
 const Quotation = require('../models/Quotation');
 const User = require('../models/User');
 const Vehicle = require('../models/Vehicle');
-const nodemailer = require('nodemailer');
+const { sendMail } = require('../utils/mailer');
 
 // Create new quotation
 const createQuotation = async (req, res) => {
@@ -53,7 +53,7 @@ const getQuotations = async (req, res) => {
     try {
         const quotations = await Quotation.find({ salesRepId: req.user.id })
             .populate('customerId', 'name email')
-            .populate('vehicleId', 'make model year price')
+            .populate('vehicleId', 'title brand model year pricing')
             .sort('-createdAt');
 
         res.json({
@@ -74,7 +74,7 @@ const getQuotation = async (req, res) => {
     try {
         const quotation = await Quotation.findById(req.params.id)
             .populate('customerId', 'name email')
-            .populate('vehicleId', 'make model year price')
+            .populate('vehicleId', 'title brand model year pricing')
             .populate('salesRepId', 'name email');
 
         if (!quotation) {
@@ -161,16 +161,8 @@ const sendQuotationEmail = async (quotationId, type) => {
     try {
         const quotation = await Quotation.findById(quotationId)
             .populate('customerId', 'name email')
-            .populate('vehicleId', 'make model year')
+            .populate('vehicleId', 'title brand model year')
             .populate('salesRepId', 'name email');
-
-        const transporter = nodemailer.createTransport({
-            service: 'gmail',
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
-        });
 
         let subject, text;
         const customerName = `${quotation.customerId.name.first} ${quotation.customerId.name.last}`;
@@ -225,13 +217,12 @@ DriveSync Team`;
         }
 
         const mailOptions = {
-            from: process.env.EMAIL_USER,
             to: quotation.customerId.email,
             subject,
             text
         };
 
-        await transporter.sendMail(mailOptions);
+        await sendMail(mailOptions);
 
         // Log the notification
         quotation.emailNotifications.push({

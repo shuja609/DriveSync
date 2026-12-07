@@ -1,6 +1,9 @@
 const Order = require('../models/Order');
 const Vehicle = require('../models/Vehicle');
 const Transaction = require('../models/Transaction');
+const { pagination, str } = require('../utils/query');
+
+const ORDER_STATUSES = Order.schema.path('status').enumValues;
 
 // Create a new order
 exports.createOrder = async (req, res) => {
@@ -8,13 +11,18 @@ exports.createOrder = async (req, res) => {
         const { vehicleId, paymentMethod, shippingDetails, financingDetails } = req.body;
         const userId = req.user.id;
 
-        // Check if vehicle exists and is available
-        const vehicle = await Vehicle.findById(vehicleId);
+        // Atomically reserve the vehicle: only one buyer can move it from
+        // 'In Stock' to 'Reserved', which prevents double-selling.
+        const vehicle = await Vehicle.findOneAndUpdate(
+            { _id: vehicleId, 'availability.status': 'In Stock' },
+            { $set: { 'availability.status': 'Reserved' } },
+            { new: true }
+        );
         if (!vehicle) {
-            return res.status(404).json({ message: 'Vehicle not found' });
-        }
-        if (vehicle.availability.status !== 'In Stock') {
-            return res.status(400).json({ message: 'Vehicle is not available for purchase' });
+            const exists = await Vehicle.exists({ _id: vehicleId });
+            return exists
+                ? res.status(400).json({ message: 'Vehicle is not available for purchase' })
+                : res.status(404).json({ message: 'Vehicle not found' });
         }
 
         // Create order
@@ -36,12 +44,19 @@ exports.createOrder = async (req, res) => {
             updatedBy: userId
         });
 
-        await order.save();
-
-        // Update vehicle status to 'Reserved'
-        await Vehicle.findByIdAndUpdate(vehicleId, {
-            'availability.status': 'Reserved'
-        });
+        try {
+            await order.save();
+        } catch (saveError) {
+            // Release the reservation if the order could not be created
+            await Vehicle.updateOne(
+                { _id: vehicleId, 'availability.status': 'Reserved' },
+                { $set: { 'availability.status': 'In Stock' } }
+            );
+            if (saveError.name === 'ValidationError') {
+                return res.status(400).json({ message: saveError.message });
+            }
+            throw saveError;
+        }
 
         // Populate necessary fields for response
         await order.populate([
@@ -57,8 +72,7 @@ exports.createOrder = async (req, res) => {
     } catch (error) {
         console.error('Error creating order:', error);
         res.status(500).json({
-            message: 'Error creating order',
-            error: error.message
+            message: 'Error creating order'
         });
     }
 };
@@ -66,7 +80,8 @@ exports.createOrder = async (req, res) => {
 // Get all orders (admin)
 exports.getAllOrders = async (req, res) => {
     try {
-        const { status, page = 1, limit = 10 } = req.query;
+        const status = str(req.query.status);
+        const { page, limit, skip } = pagination(req.query);
         const query = {};
 
         if (status) {
@@ -77,7 +92,7 @@ exports.getAllOrders = async (req, res) => {
             .populate('userId', 'name email')
             .populate('vehicleId', 'title brand model year')
             .sort({ createdAt: -1 })
-            .skip((page - 1) * limit)
+            .skip(skip)
             .limit(limit);
 
         const total = await Order.countDocuments(query);
@@ -87,15 +102,14 @@ exports.getAllOrders = async (req, res) => {
             data: orders,
             pagination: {
                 total,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(total / limit)
             }
         });
     } catch (error) {
         console.error('Error getting orders:', error);
         res.status(500).json({
-            message: 'Error getting orders',
-            error: error.message
+            message: 'Error getting orders'
         });
     }
 };
@@ -103,7 +117,8 @@ exports.getAllOrders = async (req, res) => {
 // Get user's orders
 exports.getUserOrders = async (req, res) => {
     try {
-        const { status, page = 1, limit = 10 } = req.query;
+        const status = str(req.query.status);
+        const { page, limit, skip } = pagination(req.query);
         const query = { userId: req.user.id };
 
         if (status) {
@@ -113,7 +128,7 @@ exports.getUserOrders = async (req, res) => {
         const orders = await Order.find(query)
             .populate('vehicleId', 'title brand model year media')
             .sort({ createdAt: -1 })
-            .skip((page - 1) * limit)
+            .skip(skip)
             .limit(limit);
 
         const total = await Order.countDocuments(query);
@@ -123,15 +138,14 @@ exports.getUserOrders = async (req, res) => {
             data: orders,
             pagination: {
                 total,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(total / limit)
             }
         });
     } catch (error) {
         console.error('Error getting user orders:', error);
         res.status(500).json({
-            message: 'Error getting user orders',
-            error: error.message
+            message: 'Error getting user orders'
         });
     }
 };
@@ -149,7 +163,7 @@ exports.getOrderById = async (req, res) => {
         }
        // console.log(order.userId._id.toString(), req.user.id.toString());
         // Check if user is authorized to view this order
-        if (req.user.role !== 'admin' && order.userId._id.toString() !== req.user.id.toString()) {
+        if (!['admin', 'sales'].includes(req.user.role) && order.userId._id.toString() !== req.user.id) {
             return res.status(403).json({ message: 'Not authorized to view this order' });
         }
 
@@ -160,8 +174,7 @@ exports.getOrderById = async (req, res) => {
     } catch (error) {
         console.error('Error getting order:', error);
         res.status(500).json({
-            message: 'Error getting order',
-            error: error.message
+            message: 'Error getting order'
         });
     }
 };
@@ -176,9 +189,8 @@ exports.updateOrderStatus = async (req, res) => {
             return res.status(404).json({ message: 'Order not found' });
         }
 
-        // Only admin can update order status
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: 'Not authorized to update order status' });
+        if (!ORDER_STATUSES.includes(status)) {
+            return res.status(400).json({ message: 'Invalid order status' });
         }
 
         order.status = status;
@@ -211,8 +223,7 @@ exports.updateOrderStatus = async (req, res) => {
     } catch (error) {
         console.error('Error updating order status:', error);
         res.status(500).json({
-            message: 'Error updating order status',
-            error: error.message
+            message: 'Error updating order status'
         });
     }
 };
@@ -247,8 +258,7 @@ exports.addOrderNote = async (req, res) => {
     } catch (error) {
         console.error('Error adding note:', error);
         res.status(500).json({
-            message: 'Error adding note',
-            error: error.message
+            message: 'Error adding note'
         });
     }
 };
@@ -289,8 +299,7 @@ exports.updateShippingDetails = async (req, res) => {
     } catch (error) {
         console.error('Error updating shipping details:', error);
         res.status(500).json({
-            message: 'Error updating shipping details',
-            error: error.message
+            message: 'Error updating shipping details'
         });
     }
 }; 

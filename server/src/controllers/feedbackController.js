@@ -1,3 +1,4 @@
+const pick = require('../utils/pick');
 const Feedback = require('../models/Feedback');
 const { validationResult } = require('express-validator');
 
@@ -32,7 +33,8 @@ const feedbackController = {
                 totalItems: total
             });
         } catch (error) {
-            res.status(500).json({ message: 'Error fetching feedback', error: error.message });
+            console.error(error);
+            res.status(500).json({ message: 'Error fetching feedback' });
         }
     },
 
@@ -47,9 +49,16 @@ const feedbackController = {
                 return res.status(404).json({ message: 'Feedback not found' });
             }
 
+            const ownerId = feedback.userId && (feedback.userId._id || feedback.userId).toString();
+            const isStaff = ['admin', 'sales'].includes(req.user.role);
+            if (!isStaff && ownerId !== req.user.id) {
+                return res.status(403).json({ message: 'Not authorized to view this feedback' });
+            }
+
             res.json(feedback);
         } catch (error) {
-            res.status(500).json({ message: 'Error fetching feedback', error: error.message });
+            console.error(error);
+            res.status(500).json({ message: 'Error fetching feedback' });
         }
     },
 
@@ -61,15 +70,17 @@ const feedbackController = {
                 return res.status(400).json({ errors: errors.array() });
             }
 
+            // Status, response and responder are staff-controlled fields
             const feedback = new Feedback({
-                userId: req.user.id,
-                ...req.body
+                ...pick(req.body, ['type', 'subject', 'message', 'priority']),
+                userId: req.user.id
             });
 
             await feedback.save();
             res.status(201).json(feedback);
         } catch (error) {
-            res.status(500).json({ message: 'Error creating feedback', error: error.message });
+            console.error(error);
+            res.status(500).json({ message: 'Error creating feedback' });
         }
     },
 
@@ -88,7 +99,8 @@ const feedbackController = {
 
             res.json(feedback);
         } catch (error) {
-            res.status(500).json({ message: 'Error updating feedback status', error: error.message });
+            console.error(error);
+            res.status(500).json({ message: 'Error updating feedback status' });
         }
     },
 
@@ -111,7 +123,8 @@ const feedbackController = {
 
             res.json(feedback);
         } catch (error) {
-            res.status(500).json({ message: 'Error responding to feedback', error: error.message });
+            console.error(error);
+            res.status(500).json({ message: 'Error responding to feedback' });
         }
     },
 
@@ -130,7 +143,8 @@ const feedbackController = {
 
             res.json(feedback);
         } catch (error) {
-            res.status(500).json({ message: 'Error updating feedback priority', error: error.message });
+            console.error(error);
+            res.status(500).json({ message: 'Error updating feedback priority' });
         }
     }
 };

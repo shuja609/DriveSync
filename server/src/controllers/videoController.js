@@ -1,11 +1,14 @@
 const Video = require('../models/Video');
+const pick = require('../utils/pick');
+
+const VIDEO_FIELDS = ['title', 'description', 'url', 'thumbnailUrl', 'type', 'category', 'duration', 'isPublished', 'tags'];
 
 // Create a new video
 exports.createVideo = async (req, res) => {
     try {
       //  console.log("req.user----------------", req.user);
         const videoData = {
-            ...req.body,
+            ...pick(req.body, VIDEO_FIELDS),
             createdBy: req.user.id
         };
 
@@ -125,9 +128,8 @@ exports.updateVideo = async (req, res) => {
             return res.status(404).json({ message: 'Video not found' });
         }
 
-        Object.assign(video, req.body);
-         // Increment views
-        video.views += 1;
+        // Editing a video must not touch its view counter or author
+        Object.assign(video, pick(req.body, VIDEO_FIELDS));
         await video.save();
 
         res.json(video);

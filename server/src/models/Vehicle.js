@@ -257,9 +257,7 @@ const vehicleSchema = new mongoose.Schema({
 // Indexes for efficient querying
 vehicleSchema.index({ brand: 1, model: 1, year: 1 });
 vehicleSchema.index({ 'pricing.basePrice': 1 });
-vehicleSchema.index({ 'availability.status': 1 });
 vehicleSchema.index({ category: 1 });
-vehicleSchema.index({ tags: 1 });
 vehicleSchema.index({ 'location.address.city': 1, 'location.address.state': 1 });
 
 // Virtual for full vehicle name
@@ -267,10 +265,19 @@ vehicleSchema.virtual('fullName').get(function() {
     return `${this.year} ${this.brand} ${this.model}`;
 });
 
-// Pre-save middleware to update lastUpdatedBy
-vehicleSchema.pre('save', function(next) {
-    this.lastUpdatedBy = this.metadata.createdBy;
-    next();
+// Compatibility aliases used by the sales/inquiry/booking UIs.
+vehicleSchema.virtual('make').get(function() {
+    return this.brand;
+});
+
+vehicleSchema.virtual('price').get(function() {
+    return this.pricing ? this.pricing.basePrice : undefined;
+});
+
+vehicleSchema.virtual('images').get(function() {
+    return Array.isArray(this.media)
+        ? this.media.filter(m => m.type === 'image').map(m => m.url)
+        : undefined;
 });
 
 const Vehicle = mongoose.model('Vehicle', vehicleSchema);

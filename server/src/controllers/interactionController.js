@@ -20,13 +20,13 @@ const getCustomerInteractions = async (req, res) => {
         const [orders, bookings, inquiries] = await Promise.all([
             Order.find({ userId: customerId })
                 .sort({ createdAt: -1 })
-                .populate('vehicleId', 'make model year price'),
+                .populate('vehicleId', 'title brand model year pricing'),
             Booking.find({ userId: customerId })
                 .sort({ createdAt: -1 })
-                .populate('vehicleId', 'make model year price'),
+                .populate('vehicleId', 'title brand model year pricing'),
             Inquiry.find({ userId: customerId })
                 .sort({ createdAt: -1 })
-                .populate('vehicleId', 'make model year price')
+                .populate('vehicleId', 'title brand model year pricing')
         ]);
 
         // Format interactions

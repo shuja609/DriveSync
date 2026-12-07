@@ -1,4 +1,7 @@
 const Vehicle = require('../models/Vehicle');
+const { searchRegex, pagination, str } = require('../utils/query');
+
+const SORTABLE_FIELDS = ['createdAt', 'year', 'mileage', 'pricing.basePrice', 'views.total', 'title', 'brand'];
 
 const vehicleController = {
     // Create new vehicle
@@ -54,8 +57,7 @@ const vehicleController = {
             }
             res.status(500).json({
                 success: false,
-                message: 'Error creating vehicle',
-                error: error.message
+                message: 'Error creating vehicle'
             });
         }
     },
@@ -81,50 +83,51 @@ const vehicleController = {
             let query = {};
 
             // Text search across multiple fields
-            if (search) {
+            if (str(search)) {
+                const re = searchRegex(search);
                 query.$or = [
-                    { title: new RegExp(search, 'i') },
-                    { brand: new RegExp(search, 'i') },
-                    { model: new RegExp(search, 'i') },
-                    { 'description.full': new RegExp(search, 'i') }
+                    { title: re },
+                    { brand: re },
+                    { model: re },
+                    { 'description.full': re }
                 ];
             }
 
-            // Apply filters
-            if (brand) query.brand = brand;
-            if (model) query.model = model;
-            if (year) query.year = year;
-            if (category) query.category = category;
-            if (condition) query.condition = condition;
-            if (availability) query['availability.status'] = availability;
+            // Apply filters (strings only)
+            if (str(brand)) query.brand = brand;
+            if (str(model)) query.model = model;
+            if (str(year) && !isNaN(parseInt(year, 10))) query.year = parseInt(year, 10);
+            if (str(category)) query.category = category;
+            if (str(condition)) query.condition = condition;
+            if (str(availability)) query['availability.status'] = availability;
 
-            // Price range filter
-            if (priceRange) {
-                const [min, max] = priceRange.split('-');
-                query['pricing.basePrice'] = {
-                    $gte: parseInt(min),
-                    ...(max && { $lte: parseInt(max) })
-                };
+            // Price range filter, e.g. "10000-50000" or "10000-"
+            if (str(priceRange)) {
+                const [min, max] = priceRange.split('-').map(v => parseInt(v, 10));
+                const range = {};
+                if (Number.isFinite(min)) range.$gte = min;
+                if (Number.isFinite(max)) range.$lte = max;
+                if (Object.keys(range).length) query['pricing.basePrice'] = range;
             }
 
-            // Build sort options
-            let sortOptions = {};
-            if (sort) {
+            // Build sort options ("field:asc|desc", allow-listed fields only)
+            let sortOptions = { createdAt: -1 };
+            if (str(sort)) {
                 const [field, order] = sort.split(':');
-                sortOptions[field] = order === 'desc' ? -1 : 1;
-            } else {
-                sortOptions = { createdAt: -1 }; // Default sort
+                if (SORTABLE_FIELDS.includes(field)) {
+                    sortOptions = { [field]: order === 'desc' ? -1 : 1 };
+                }
             }
 
             // Execute query with pagination
-            const skip = (page - 1) * limit;
+            const { page: pageNum, limit: limitNum, skip } = pagination({ page, limit }, { defaultLimit: 10, maxLimit: 100 });
             
             const [vehicles, total] = await Promise.all([
                 Vehicle.find(query)
                     .sort(sortOptions)
                     .skip(skip)
-                    .limit(parseInt(limit))
-                    .populate('metadata.createdBy', 'name email')
+                    .limit(limitNum)
+                    .populate('metadata.createdBy', 'name')
                     .populate('location.dealership'),
                 Vehicle.countDocuments(query)
             ]);
@@ -133,18 +136,17 @@ const vehicleController = {
                 success: true,
                 vehicles,
                 pagination: {
-                    page: parseInt(page),
-                    limit: parseInt(limit),
+                    page: pageNum,
+                    limit: limitNum,
                     total,
-                    pages: Math.ceil(total / limit)
+                    pages: Math.ceil(total / limitNum)
                 }
             });
         } catch (error) {
             console.error('Get vehicles error:', error);
             res.status(500).json({
                 success: false,
-                message: 'Error fetching vehicles',
-                error: error.message
+                message: 'Error fetching vehicles'
             });
         }
     },
@@ -152,8 +154,13 @@ const vehicleController = {
     // Get single vehicle by ID
     async getVehicle(req, res) {
         try {
-            const vehicle = await Vehicle.findById(req.params.id)
-                .populate('metadata.createdBy', 'name email')
+            // Atomically increment the view counter (no full-document save)
+            const vehicle = await Vehicle.findByIdAndUpdate(
+                req.params.id,
+                { $inc: { 'views.total': 1 } },
+                { new: true }
+            )
+                .populate('metadata.createdBy', 'name')
                 .populate('location.dealership');
 
             if (!vehicle) {
@@ -163,10 +170,6 @@ const vehicleController = {
                 });
             }
 
-            // Increment view count
-            vehicle.views.total += 1;
-            await vehicle.save();
-
             res.json({
                 success: true,
                 vehicle
@@ -175,8 +178,7 @@ const vehicleController = {
             console.error('Get vehicle error:', error);
             res.status(500).json({
                 success: false,
-                message: 'Error fetching vehicle',
-                error: error.message
+                message: 'Error fetching vehicle'
             });
         }
     },
@@ -184,13 +186,15 @@ const vehicleController = {
     // Update vehicle
     async updateVehicle(req, res) {
         try {
-            const updates = req.body;
-            
-            // Add last updated metadata
-            updates.metadata = {
-                ...updates.metadata,
-                lastUpdatedBy: req.user.id
-            };
+            const updates = { ...req.body };
+
+            // Server-controlled fields: never replace the creator or counters.
+            delete updates._id;
+            delete updates.metadata;
+            delete updates.views;
+            delete updates.createdAt;
+            delete updates.updatedAt;
+            updates['metadata.lastUpdatedBy'] = req.user.id;
 
             const vehicle = await Vehicle.findByIdAndUpdate(
                 req.params.id,
@@ -214,8 +218,7 @@ const vehicleController = {
             console.error('Update vehicle error:', error);
             res.status(500).json({
                 success: false,
-                message: 'Error updating vehicle',
-                error: error.message
+                message: 'Error updating vehicle'
             });
         }
     },
@@ -242,8 +245,7 @@ const vehicleController = {
             console.error('Delete vehicle error:', error);
             res.status(500).json({
                 success: false,
-                message: 'Error deleting vehicle',
-                error: error.message
+                message: 'Error deleting vehicle'
             });
         }
     }

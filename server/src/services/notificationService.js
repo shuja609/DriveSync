@@ -1,16 +1,8 @@
-const nodemailer = require('nodemailer');
+const { sendMail } = require('../utils/mailer');
 // const twilio = require('twilio'); // Uncomment when adding SMS functionality
 
 class NotificationService {
     constructor() {
-        // Initialize email transporter
-        this.emailTransporter = nodemailer.createTransport({
-            service: process.env.EMAIL_SERVICE, // 'gmail' or 'SendGrid'
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASSWORD // App specific password for Gmail or API key for SendGrid
-            }
-        });
 
         // Initialize SMS client (Twilio example)
         // this.smsClient = twilio(
@@ -21,8 +13,7 @@ class NotificationService {
 
     async sendEmail(to, subject, html) {
         try {
-            const info = await this.emailTransporter.sendMail({
-                from: process.env.EMAIL_FROM,
+            const info = await sendMail({
                 to,
                 subject,
                 html

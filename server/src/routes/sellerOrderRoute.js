@@ -3,7 +3,16 @@ const router = express.Router();
 const Order = require('../models/Order');
 const { protect, salesOnly } = require('../middleware/authMiddleware');
 const multer = require('multer');
-const upload = multer({ dest: 'uploads/orders/' });
+const path = require('path');
+
+// Order documents: PDFs and images only, max 10 MB. Multer stores them under
+// random names, so client-supplied filenames never reach the filesystem.
+const ALLOWED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+const upload = multer({
+    dest: path.join(__dirname, '..', '..', 'uploads', 'orders'),
+    limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => cb(null, ALLOWED_DOC_TYPES.includes(file.mimetype))
+});
 
 // Get all orders (with filters)
 router.get('/', protect, salesOnly, async (req, res) => {
@@ -17,7 +26,7 @@ router.get('/', protect, salesOnly, async (req, res) => {
 
         const orders = await Order.find(filters)
             .populate('userId', 'name email')
-            .populate('vehicleId', 'make model year price')
+            .populate('vehicleId', 'title brand model year pricing')
             .sort({ createdAt: -1 });
 
         res.json({ orders });
@@ -32,7 +41,7 @@ router.get('/:id', protect, salesOnly, async (req, res) => {
     try {
         const order = await Order.findById(req.params.id)
             .populate('userId', 'name email')
-            .populate('vehicleId', 'make model year price')
+            .populate('vehicleId', 'title brand model year pricing')
             .populate('notes.addedBy', 'name')
             .populate('timeline.updatedBy', 'name');
 
@@ -68,7 +77,7 @@ router.patch('/:id/status', protect, salesOnly, async (req, res) => {
 
         const updatedOrder = await Order.findById(order._id)
             .populate('userId', 'name email')
-            .populate('vehicleId', 'make model year price')
+            .populate('vehicleId', 'title brand model year pricing')
             .populate('timeline.updatedBy', 'name');
 
         res.json(updatedOrder);
@@ -99,7 +108,7 @@ router.patch('/:id/payment-status', protect, salesOnly, async (req, res) => {
 
         const updatedOrder = await Order.findById(order._id)
             .populate('userId', 'name.first name.last email')
-            .populate('vehicleId', 'make model year price');
+            .populate('vehicleId', 'title brand model year pricing');
 
         res.json(updatedOrder);
     } catch (error) {
@@ -129,7 +138,7 @@ router.patch('/:id/delivery-status', protect, salesOnly, async (req, res) => {
 
         const updatedOrder = await Order.findById(order._id)
             .populate('userId', 'name.first name.last email')
-            .populate('vehicleId', 'make model year price');
+            .populate('vehicleId', 'title brand model year pricing');
 
         res.json(updatedOrder);
     } catch (error) {
@@ -157,7 +166,7 @@ router.post('/:id/notes', protect, salesOnly, async (req, res) => {
 
         const updatedOrder = await Order.findById(order._id)
             .populate('userId', 'name.first name.last email')
-            .populate('vehicleId', 'make model year price')
+            .populate('vehicleId', 'title brand model year pricing')
             .populate('notes.addedBy', 'name.first name.last');
 
         res.json(updatedOrder);
@@ -198,7 +207,7 @@ router.post('/:id/documents', protect, salesOnly, upload.single('document'), asy
 
         const updatedOrder = await Order.findById(order._id)
             .populate('userId', 'name.first name.last email')
-            .populate('vehicleId', 'make model year price');
+            .populate('vehicleId', 'title brand model year pricing');
 
         res.json(updatedOrder);
     } catch (error) {
@@ -232,7 +241,7 @@ router.patch('/:id/financing', protect, salesOnly, async (req, res) => {
 
         const updatedOrder = await Order.findById(order._id)
             .populate('userId', 'name.first name.last email')
-            .populate('vehicleId', 'make model year price');
+            .populate('vehicleId', 'title brand model year pricing');
 
         res.json(updatedOrder);
     } catch (error) {

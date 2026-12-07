@@ -1,14 +1,15 @@
 /**
- * Configuration file for API keys and sensitive credentials
- * All values should be set in environment variables
+ * Central configuration, read from environment variables.
+ * See server/.env.example for every supported variable.
  */
 
 const keys = {
     app: {
         name: process.env.APP_NAME || 'DriveSync',
         env: process.env.NODE_ENV || 'development',
-        port: process.env.PORT ||   5000,
+        port: process.env.PORT || 5000,
         apiUrl: process.env.API_URL || 'http://localhost:5000/api',
+        // Comma-separated list is allowed for CORS (e.g. preview + prod).
         frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000'
     },
 
@@ -16,20 +17,10 @@ const keys = {
         secret: process.env.JWT_SECRET,
         expiresIn: process.env.JWT_EXPIRES_IN || '24h'
     },
+
     gemini: {
-        apiKey: process.env.GEMINI_API_KEY
-    },
-
-    // Validate all required environment variables
-    validate: function() {
-        const requiredVars = [
-            'GEMINI_API_KEY'
-        ];
-
-        const missing = requiredVars.filter(varName => !process.env[varName]);
-        if (missing.length > 0) {
-            throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-        }
+        apiKey: process.env.GEMINI_API_KEY,
+        model: process.env.GEMINI_MODEL || 'gemini-2.5-flash'
     },
 
     database: {
@@ -37,21 +28,7 @@ const keys = {
     },
 
     google: {
-        clientId: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: process.env.GOOGLE_CALLBACK_URL || '/auth/social/google/callback'
-    },
-
-    facebook: {
-        appId: process.env.FACEBOOK_APP_ID,
-        appSecret: process.env.FACEBOOK_APP_SECRET,
-        callbackURL: process.env.FACEBOOK_CALLBACK_URL || '/auth/social/facebook/callback'
-    },
-
-    twitter: {
-        apiKey: process.env.TWITTER_API_KEY,
-        apiSecret: process.env.TWITTER_API_SECRET,
-        callbackURL: process.env.TWITTER_CALLBACK_URL || '/auth/social/twitter/callback'
+        clientId: process.env.GOOGLE_CLIENT_ID
     },
 
     email: {
@@ -61,27 +38,32 @@ const keys = {
         from: process.env.EMAIL_FROM || process.env.EMAIL_USER
     },
 
-    // Validate required environment variables
+    // Variables the server cannot run without.
     validate() {
-        const required = [
-            'JWT_SECRET',
-            'MONGODB_URI', 
-            'EMAIL_USER',
-            'EMAIL_PASSWORD',
-            'EMAIL_FROM'
-        ];
-
+        const required = ['JWT_SECRET', 'MONGODB_URI'];
         const missing = required.filter(key => !process.env[key]);
-
         if (missing.length > 0) {
-            throw new Error(
-                `Missing required environment variables: ${missing.join(', ')}`
-            );
+            throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+        }
+        if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.length < 32) {
+            throw new Error('JWT_SECRET must be at least 32 characters in production');
+        }
+    },
+
+    // Features that degrade gracefully when not configured.
+    warnOptional() {
+        const optional = {
+            EMAIL_USER: 'emails are logged instead of sent',
+            EMAIL_PASSWORD: 'emails are logged instead of sent',
+            GEMINI_API_KEY: 'the AI chat assistant is disabled',
+            GOOGLE_CLIENT_ID: 'Google sign-in is disabled'
+        };
+        for (const [name, effect] of Object.entries(optional)) {
+            if (!process.env[name]) {
+                console.warn(`[config] ${name} not set: ${effect}`);
+            }
         }
     }
 };
 
-// Prevent modification of configuration object
-Object.freeze(keys);
-
-module.exports = keys;
+module.exports = Object.freeze(keys);

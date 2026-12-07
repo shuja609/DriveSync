@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const Discount = require('../models/Discount');
 const { protect, salesOnly } = require('../middleware/authMiddleware');
+const pick = require('../utils/pick');
+
+// usedCount, createdBy and updatedBy are server-controlled
+const DISCOUNT_FIELDS = ['code', 'type', 'value', 'description', 'startDate', 'endDate', 'minPurchaseAmount', 'maxDiscountAmount', 'usageLimit', 'status', 'applicableVehicles', 'conditions'];
 
 // Get all discounts (with filters)
 router.get('/', protect, salesOnly, async (req, res) => {
@@ -13,7 +17,7 @@ router.get('/', protect, salesOnly, async (req, res) => {
         if (type) filters.type = type;
 
         const discounts = await Discount.find(filters)
-            .populate('applicableVehicles', 'make model year')
+            .populate('applicableVehicles', 'title brand model year')
             .populate('createdBy', 'name')
             .populate('updatedBy', 'name')
             .sort({ createdAt: -1 });
@@ -61,7 +65,7 @@ router.get('/stats', protect, salesOnly, async (req, res) => {
 router.get('/:id', protect, salesOnly, async (req, res) => {
     try {
         const discount = await Discount.findById(req.params.id)
-            .populate('applicableVehicles', 'make model year')
+            .populate('applicableVehicles', 'title brand model year')
             .populate('createdBy', 'name')
             .populate('updatedBy', 'name');
 
@@ -80,7 +84,7 @@ router.get('/:id', protect, salesOnly, async (req, res) => {
 router.post('/', protect, salesOnly, async (req, res) => {
     try {
         const discountData = {
-            ...req.body,
+            ...pick(req.body, DISCOUNT_FIELDS),
             createdBy: req.user.id
         };
 
@@ -88,7 +92,7 @@ router.post('/', protect, salesOnly, async (req, res) => {
         await discount.save();
 
         const populatedDiscount = await Discount.findById(discount._id)
-            .populate('applicableVehicles', 'make model year')
+            .populate('applicableVehicles', 'title brand model year')
             .populate('createdBy', 'name');
 
         res.status(201).json(populatedDiscount);
@@ -102,16 +106,16 @@ router.post('/', protect, salesOnly, async (req, res) => {
 router.put('/:id', protect, salesOnly, async (req, res) => {
     try {
         const discountData = {
-            ...req.body,
+            ...pick(req.body, DISCOUNT_FIELDS),
             updatedBy: req.user.id
         };
 
         const discount = await Discount.findByIdAndUpdate(
             req.params.id,
-            discountData,
-            { new: true }
+            { $set: discountData },
+            { new: true, runValidators: true }
         )
-        .populate('applicableVehicles', 'make model year')
+        .populate('applicableVehicles', 'title brand model year')
         .populate('createdBy', 'name')
         .populate('updatedBy', 'name');
 
@@ -138,7 +142,7 @@ router.patch('/:id/status', protect, salesOnly, async (req, res) => {
             },
             { new: true }
         )
-        .populate('applicableVehicles', 'make model year')
+        .populate('applicableVehicles', 'title brand model year')
         .populate('createdBy', 'name')
         .populate('updatedBy', 'name');
 

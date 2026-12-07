@@ -1,8 +1,17 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
-// JWT secret key - should be in environment variables
-const JWT_SECRET = process.env.JWT_SECRET ;
+// Read lazily so the secret is taken from the environment at call time
+// (after dotenv has loaded, and so tests can configure it).
+const getSecret = () => {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error('JWT_SECRET is not configured');
+    }
+    return secret;
+};
+
+const getExpiry = () => process.env.JWT_EXPIRES_IN || '24h';
 
 // Password hashing
 const hashPassword = async (password) => {
@@ -15,44 +24,27 @@ const comparePassword = async (password, hashedPassword) => {
     return await bcrypt.compare(password, hashedPassword);
 };
 
-// Generate JWT token
+// Generate JWT token. Only the user id is embedded: role and status are
+// loaded from the database on every request by the auth middleware.
 const generateToken = (userId) => {
-    return jwt.sign({ id: userId }, JWT_SECRET, {
-        expiresIn: '24h' // Token expires in 24 hours
+    return jwt.sign({ id: userId.toString() }, getSecret(), {
+        algorithm: 'HS256',
+        expiresIn: getExpiry()
     });
 };
 
 // Verify JWT token
 const verifyToken = (token) => {
     try {
-        return jwt.verify(token, JWT_SECRET);
+        return jwt.verify(token, getSecret(), { algorithms: ['HS256'] });
     } catch (error) {
         return null;
     }
-};
-
-// Middleware to protect routes
-const authenticateToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-
-    if (!token) {
-        return res.status(401).json({ message: 'Access denied. No token provided.' });
-    }
-
-    const decoded = verifyToken(token);
-    if (!decoded) {
-        return res.status(403).json({ message: 'Invalid token.' });
-    }
-
-    req.user = decoded;
-    next();
 };
 
 module.exports = {
     hashPassword,
     comparePassword,
     generateToken,
-    verifyToken,
-    authenticateToken
-}; 
+    verifyToken
+};

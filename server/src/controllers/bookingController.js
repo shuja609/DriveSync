@@ -68,8 +68,7 @@ exports.createBooking = async (req, res) => {
         console.error('Error creating booking:', error);
         res.status(500).json({
             success: false,
-            message: 'Error creating booking',
-            error: error.message
+            message: 'Error creating booking'
         });
     }
 };
@@ -78,7 +77,7 @@ exports.createBooking = async (req, res) => {
 exports.getUserBookings = async (req, res) => {
     try {
         const bookings = await Booking.find({ userId: req.user.id })
-            .populate('vehicleId', 'make model year images')
+            .populate('vehicleId', 'title brand model year media')
             .sort('-createdAt');
 
         res.json({
@@ -89,8 +88,7 @@ exports.getUserBookings = async (req, res) => {
         console.error('Error fetching user bookings:', error);
         res.status(500).json({
             success: false,
-            message: 'Error fetching bookings',
-            error: error.message
+            message: 'Error fetching bookings'
         });
     }
 };
@@ -108,11 +106,21 @@ exports.updateBookingStatus = async (req, res) => {
             });
         }
 
-        // Check if user has permission
-        if (booking.userId.toString() !== req.user.id && req.user.role !== 'admin') {
+        const isStaff = ['admin', 'sales'].includes(req.user.role);
+        const isOwner = booking.userId.toString() === req.user.id;
+
+        // Staff may set any status; customers may only cancel their own booking
+        if (!isStaff && !(isOwner && status === 'cancelled')) {
             return res.status(403).json({
                 success: false,
                 message: 'Not authorized to update this booking'
+            });
+        }
+
+        if (!Booking.schema.path('status').enumValues.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid booking status'
             });
         }
 
@@ -140,8 +148,7 @@ exports.updateBookingStatus = async (req, res) => {
         console.error('Error updating booking status:', error);
         res.status(500).json({
             success: false,
-            message: 'Error updating booking status',
-            error: error.message
+            message: 'Error updating booking status'
         });
     }
 };
@@ -190,8 +197,7 @@ exports.cancelBooking = async (req, res) => {
         console.error('Error cancelling booking:', error);
         res.status(500).json({
             success: false,
-            message: 'Error cancelling booking',
-            error: error.message
+            message: 'Error cancelling booking'
         });
     }
 };
@@ -208,7 +214,7 @@ exports.getAllBookings = async (req, res) => {
 
         const bookings = await Booking.find(query)
             .populate('userId', 'name email')
-            .populate('vehicleId', 'make model year images')
+            .populate('vehicleId', 'title brand model year media')
             .sort('-createdAt');
 
         res.json({
@@ -219,8 +225,7 @@ exports.getAllBookings = async (req, res) => {
         console.error('Error fetching all bookings:', error);
         res.status(500).json({
             success: false,
-            message: 'Error fetching bookings',
-            error: error.message
+            message: 'Error fetching bookings'
         });
     }
 }; 

@@ -9,7 +9,8 @@ const getAccountSettings = async (req, res) => {
         }
         res.json({ success: true, data: user });
     } catch (error) {
-        res.status(500).json({ message: 'Error fetching account settings', error: error.message });
+        console.error(error);
+        res.status(500).json({ message: 'Error fetching account settings' });
     }
 };
 
@@ -34,7 +35,8 @@ const updatePersonalInfo = async (req, res) => {
         const updatedUser = await User.findById(user.id).select('-password');
         res.json({ success: true, data: updatedUser });
     } catch (error) {
-        res.status(500).json({ message: 'Error updating personal information', error: error.message });
+        console.error(error);
+        res.status(500).json({ message: 'Error updating personal information' });
     }
 };
 
@@ -62,7 +64,8 @@ const updateAddress = async (req, res) => {
         const updatedUser = await User.findById(user.id).select('-password');
         res.json({ success: true, data: updatedUser });
     } catch (error) {
-        res.status(500).json({ message: 'Error updating address', error: error.message });
+        console.error(error);
+        res.status(500).json({ message: 'Error updating address' });
     }
 };
 
@@ -87,7 +90,8 @@ const updatePreferences = async (req, res) => {
         const updatedUser = await User.findById(user.id).select('-password');
         res.json({ success: true, data: updatedUser });
     } catch (error) {
-        res.status(500).json({ message: 'Error updating preferences', error: error.message });
+        console.error(error);
+        res.status(500).json({ message: 'Error updating preferences' });
     }
 };
 

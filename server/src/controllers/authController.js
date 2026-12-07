@@ -1,16 +1,47 @@
 const User = require('../models/User');
 const mailService = require('../services/mailService');
-const { validateRegistration } = require('../utils/validators');
+const { isValidEmail } = require('../utils/validators');
 const { generateToken } = require('../config/auth');
 const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID); // Your Google Client ID
+
+let googleClient;
+const getGoogleClient = () => {
+    if (!googleClient) googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+    return googleClient;
+};
+
+// Mirrors the client-side rules in Register.jsx.
+const passwordProblem = (password) => {
+    if (typeof password !== 'string' || password.length < 8) return 'Password must be at least 8 characters long';
+    if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter';
+    if (!/[a-z]/.test(password)) return 'Password must contain a lowercase letter';
+    if (!/\d/.test(password)) return 'Password must contain a number';
+    if (!/[^A-Za-z0-9]/.test(password)) return 'Password must contain a special character';
+    return null;
+};
+
+const asString = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const authController = {
     // Register user
     async register(req, res) {
         try {
-            const { name, email, password } = req.body;
+            const { name, password } = req.body;
+            const email = asString(req.body.email).toLowerCase();
+            const first = asString(name && name.first);
+            const last = asString(name && name.last);
+
+            if (!first || !last) {
+                return res.status(400).json({ success: false, message: 'First and last name are required' });
+            }
+            if (!isValidEmail(email)) {
+                return res.status(400).json({ success: false, message: 'Please provide a valid email address' });
+            }
+            const pwError = passwordProblem(password);
+            if (pwError) {
+                return res.status(400).json({ success: false, message: pwError });
+            }
 
             // Check if user already exists
             const existingUser = await User.findOne({ email });
@@ -23,10 +54,7 @@ const authController = {
 
             // Create new user
             const user = new User({
-                name: {
-                    first: name.first,
-                    last: name.last
-                },
+                name: { first, last },
                 email,
                 password
             });
@@ -37,16 +65,15 @@ const authController = {
             // Save user
             await user.save();
 
-            // Send verification email
+            // Send verification email (failure is logged inside mailService and
+            // must not fail the registration: the user can request a new link).
             await mailService.sendVerificationEmail(email, verificationToken);
 
-            // Generate JWT token
-            const token = generateToken(user._id);
-
+            // No session token is issued until the email is verified; login
+            // enforces the same rule.
             res.status(201).json({
                 success: true,
                 message: 'Registration successful. Please verify your email.',
-                token,
                 user: {
                     id: user._id,
                     name: `${user.name.first} ${user.name.last}`,
@@ -57,9 +84,12 @@ const authController = {
             });
         } catch (error) {
             console.error('Registration error:', error);
+            if (error.name === 'ValidationError') {
+                return res.status(400).json({ success: false, message: error.message });
+            }
             res.status(500).json({
                 success: false,
-                message: error.message || 'Error during registration'
+                message: 'Error during registration'
             });
         }
     },
@@ -67,7 +97,15 @@ const authController = {
     // Login user
     async login(req, res) {
         try {
-            const { email, password } = req.body;
+            const email = asString(req.body.email).toLowerCase();
+            const { password } = req.body;
+
+            if (!email || typeof password !== 'string' || !password) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Email and password are required'
+                });
+            }
 
             // Find user and include password field
             const user = await User.findOne({ email }).select('+password');
@@ -85,6 +123,13 @@ const authController = {
                 return res.status(401).json({
                     success: false,
                     message: 'Invalid email or password'
+                });
+            }
+
+            if (user.isActive === false) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'This account has been deactivated. Please contact support.'
                 });
             }
 
@@ -136,7 +181,6 @@ const authController = {
     async verifyEmail(req, res) {
         try {
             const { token } = req.params;
-            console.log('Received token:', token);
 
             const hashedToken = crypto
                 .createHash('sha256')
@@ -207,26 +251,20 @@ const authController = {
     // Forgot password
     async forgotPassword(req, res) {
         try {
-            const { email } = req.body;
-            const user = await User.findOne({ email });
+            const email = asString(req.body.email).toLowerCase();
+            const user = email ? await User.findOne({ email }) : null;
 
-            if (!user) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'No account found with that email'
-                });
+            // Respond identically whether or not the account exists, so this
+            // endpoint cannot be used to discover registered emails.
+            if (user) {
+                const resetToken = user.createPasswordResetToken();
+                await user.save({ validateBeforeSave: false });
+                await mailService.sendPasswordResetEmail(email, resetToken);
             }
-
-            // Generate reset token
-            const resetToken = user.createPasswordResetToken();
-            await user.save();
-
-            // Send password reset email
-            await mailService.sendPasswordResetEmail(email, resetToken);
 
             res.json({
                 success: true,
-                message: 'Password reset email sent'
+                message: 'If an account exists for that email, a password reset link has been sent'
             });
         } catch (error) {
             console.error('Forgot password error:', error);
@@ -242,6 +280,11 @@ const authController = {
         try {
             const { token } = req.params;
             const { password } = req.body;
+
+            const pwError = passwordProblem(password);
+            if (pwError) {
+                return res.status(400).json({ success: false, message: pwError });
+            }
 
             const user = await User.findOne({
                 passwordResetToken: crypto
@@ -281,24 +324,45 @@ const authController = {
     async loginWithGoogle(req, res) {
         const { idToken } = req.body;
         try {
-            const ticket = await client.verifyIdToken({
+            if (!process.env.GOOGLE_CLIENT_ID) {
+                return res.status(503).json({ success: false, message: 'Google login is not configured' });
+            }
+            if (typeof idToken !== 'string' || !idToken) {
+                return res.status(400).json({ success: false, message: 'Missing Google credential' });
+            }
+            const ticket = await getGoogleClient().verifyIdToken({
                 idToken,
                 audience: process.env.GOOGLE_CLIENT_ID, // Specify the CLIENT_ID of the app that accesses the backend
             });
             const payload = ticket.getPayload();
-            const email = payload.email;
+            if (!payload || !payload.email || payload.email_verified === false) {
+                return res.status(401).json({ success: false, message: 'Google account email is not verified' });
+            }
+            const email = payload.email.toLowerCase();
 
             // Check if user exists in your database, create if not
             let user = await User.findOne({ email });
             if (!user) {
                 user = new User({
-                    name: { first: payload.given_name, last: payload.family_name },
+                    name: {
+                        first: (payload.given_name || 'Google').padEnd(2, '_'),
+                        last: (payload.family_name || 'User').padEnd(2, '_')
+                    },
                     email,
-                    // You can set a default password or handle it differently
-                    password: 'defaultPassword', // This should be hashed in a real scenario
-                    isVerified: true // Automatically verify users from Google
+                    // Unusable random password: Google users sign in through
+                    // Google, or set a password via "forgot password".
+                    password: crypto.randomBytes(32).toString('hex'),
+                    isVerified: true,
+                    socialLogin: { google: { id: payload.sub, email } }
                 });
                 await user.save();
+            }
+
+            if (user.isActive === false) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'This account has been deactivated. Please contact support.'
+                });
             }
 
             // Generate JWT token

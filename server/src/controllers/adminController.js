@@ -1,20 +1,24 @@
 const User = require('../models/User');
-const { validateUser } = require('../utils/validators');
-const bcrypt = require('bcryptjs');
+const { searchRegex, str } = require('../utils/query');
+
+const ROLES = ['admin', 'sales', 'user'];
 
 const adminController = {
     // Get all users with filters
     async getUsers(req, res) {
         try {
-            const { search, role, status } = req.query;
+            const search = str(req.query.search);
+            const role = str(req.query.role);
+            const status = str(req.query.status);
             let query = {};
 
             // Apply filters
             if (search) {
+                const re = searchRegex(search);
                 query.$or = [
-                    { 'name.first': new RegExp(search, 'i') },
-                    { 'name.last': new RegExp(search, 'i') },
-                    { email: new RegExp(search, 'i') }
+                    { 'name.first': re },
+                    { 'name.last': re },
+                    { email: re }
                 ];
             }
             if (role && role !== 'all') {
@@ -69,6 +73,13 @@ const adminController = {
                 });
             }
 
+            if (role && !ROLES.includes(role)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid role'
+                });
+            }
+
             if (!password) {
                 return res.status(400).json({
                     success: false,
@@ -85,10 +96,6 @@ const adminController = {
                 });
             }
 
-            // Hash password
-            const salt = await bcrypt.genSalt(10);
-            const hashedPassword = await bcrypt.hash(password, salt);
-
             // Create user
             const user = new User({
                 name: {
@@ -96,7 +103,9 @@ const adminController = {
                     last: name.last
                 },
                 email,
-                password: hashedPassword,
+                // Hashed by the User model's pre-save hook. (Hashing here as
+                // well made admin-created accounts unable to log in.)
+                password,
                 role: role || 'user',
                 isVerified: true // Admin-created users are auto-verified
             });
@@ -117,8 +126,7 @@ const adminController = {
             console.error('Create user error:', error);
             res.status(500).json({
                 success: false,
-                message: 'Error creating user',
-                error: error.message
+                message: 'Error creating user'
             });
         }
     },
@@ -127,16 +135,28 @@ const adminController = {
     async updateUser(req, res) {
         try {
             const { userId } = req.params;
-            const updates = req.body;
+            const body = req.body || {};
 
-            // Remove sensitive fields
-            delete updates.password;
-            delete updates.email; // Email changes should be handled separately
+            // Only allow plain profile fields here. Role, status, password and
+            // email have dedicated endpoints / flows.
+            const updates = {};
+            if (body.name && typeof body.name === 'object') {
+                if (typeof body.name.first === 'string') updates['name.first'] = body.name.first;
+                if (typeof body.name.last === 'string') updates['name.last'] = body.name.last;
+            }
+            for (const field of ['phoneNumber', 'bio', 'gender']) {
+                if (typeof body[field] === 'string') updates[field] = body[field];
+            }
+            if (body.address && typeof body.address === 'object') {
+                for (const field of ['street', 'city', 'state', 'zipCode', 'country']) {
+                    if (typeof body.address[field] === 'string') updates[`address.${field}`] = body.address[field];
+                }
+            }
 
             const user = await User.findByIdAndUpdate(
                 userId,
                 { $set: updates },
-                { new: true }
+                { new: true, runValidators: true }
             ).select('-password');
 
             if (!user) {
@@ -207,8 +227,15 @@ const adminController = {
             const { userId } = req.params;
             const { role } = req.body;
 
+            if (userId === req.user.id && role !== 'admin') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'You cannot remove your own admin role'
+                });
+            }
+
             // Validate role
-            if (!['admin', 'sales', 'user'].includes(role)) {
+            if (!ROLES.includes(role)) {
                 return res.status(400).json({
                     success: false,
                     message: 'Invalid role'
@@ -247,6 +274,19 @@ const adminController = {
         try {
             const { userId } = req.params;
             const { status } = req.body;
+
+            if (!['active', 'inactive'].includes(status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Status must be "active" or "inactive"'
+                });
+            }
+            if (userId === req.user.id && status !== 'active') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'You cannot deactivate your own account'
+                });
+            }
 
             const user = await User.findByIdAndUpdate(
                 userId,

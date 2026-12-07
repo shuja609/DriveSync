@@ -1,4 +1,10 @@
+const crypto = require('crypto');
+const pick = require('../utils/pick');
 const User = require('../models/User');
+
+// Fields sales staff may set on a customer. Role, password, verification and
+// account status are deliberately excluded.
+const CUSTOMER_FIELDS = ['name', 'phoneNumber', 'address', 'gender', 'dob', 'bio', 'preferences'];
 
 // Get all customers (users with role 'user')
 const getCustomers = async (req, res) => {
@@ -64,10 +70,12 @@ const createCustomer = async (req, res) => {
 
         // Create customer with role 'user'
         const customer = await User.create({
-            ...req.body,
+            ...pick(req.body, CUSTOMER_FIELDS),
+            email,
             role: 'user',
-            // Generate a random password that they can reset later
-            password: Math.random().toString(36).slice(-8)
+            // Random unusable password: the customer sets their own through
+            // "forgot password".
+            password: crypto.randomBytes(32).toString('hex')
         });
 
         // Remove password from response
@@ -108,8 +116,8 @@ const updateCustomer = async (req, res) => {
 
         const customer = await User.findOneAndUpdate(
             { _id: req.params.id, role: 'user' },
-            { $set: req.body },
-            { new: true }
+            { $set: pick(req.body, [...CUSTOMER_FIELDS, 'email']) },
+            { new: true, runValidators: true }
         ).select('-password');
 
         if (!customer) {

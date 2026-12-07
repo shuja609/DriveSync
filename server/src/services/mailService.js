@@ -1,32 +1,23 @@
-const nodemailer = require('nodemailer');
 const keys = require('../config/keys');
-const crypto = require('crypto');
+const { sendMail, isConfigured } = require('../utils/mailer');
+
+// Without SMTP credentials, emails are not delivered. In development, print
+// action links so verification and password reset still work locally.
+const logDevLink = (label, url) => {
+    if (!isConfigured() && !['production', 'test'].includes(process.env.NODE_ENV)) {
+        console.log(`[mail:dev] ${label}: ${url}`);
+    }
+};
 
 class MailService {
-    constructor() {
-        this.transporter = nodemailer.createTransport({
-            // Using environment variables for email configuration
-            service: keys.email.service, // 'gmail' or 'SendGrid'
-            auth: {
-                user: keys.email.user,
-                pass: keys.email.password // App specific password for Gmail or API key for SendGrid
-            }
-        });
-    }
-
     // Send verification email
     async sendVerificationEmail(userEmail, verificationToken) {
-        // We're receiving the raw token, so we need to hash it for the URL
-        const hashedToken = crypto
-            .createHash('sha256')
-            .update(verificationToken)
-            .digest('hex');
-        
         // Use the raw token in the URL
         const verificationUrl = `${keys.app.frontendUrl}/verify-email?token=${verificationToken}`;
         
+        logDevLink('Email verification link', verificationUrl);
+
         const mailOptions = {
-            from: keys.email.from,
             to: userEmail,
             subject: 'Verify Your Email Address',
             html: `
@@ -48,7 +39,7 @@ class MailService {
         };
 
         try {
-            await this.transporter.sendMail(mailOptions);
+            await sendMail(mailOptions);
             return true;
         } catch (error) {
             console.error('Email sending failed:', error);
@@ -60,8 +51,9 @@ class MailService {
     async sendPasswordResetEmail(userEmail, resetToken) {
         const resetUrl = `${keys.app.frontendUrl}/reset-password?token=${resetToken}`;
         
+        logDevLink('Password reset link', resetUrl);
+
         const mailOptions = {
-            from: keys.email.from,
             to: userEmail,
             subject: 'Password Reset Request',
             html: `
@@ -83,7 +75,7 @@ class MailService {
         };
 
         try {
-            await this.transporter.sendMail(mailOptions);
+            await sendMail(mailOptions);
             return true;
         } catch (error) {
             console.error('Email sending failed:', error);
@@ -94,7 +86,6 @@ class MailService {
     // Send welcome email
     async sendWelcomeEmail(userEmail, userName) {
         const mailOptions = {
-            from: keys.email.from,
             to: userEmail,
             subject: 'Welcome to Our Platform!',
             html: `
@@ -106,7 +97,7 @@ class MailService {
         };
 
         try {
-            await this.transporter.sendMail(mailOptions);
+            await sendMail(mailOptions);
             return true;
         } catch (error) {
             console.error('Email sending failed:', error);

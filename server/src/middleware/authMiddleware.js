@@ -1,32 +1,52 @@
 const { verifyToken } = require('../config/auth');
+const User = require('../models/User');
+
+const extractBearer = (req) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+    return authHeader.slice(7).trim() || null;
+};
+
+// Resolve the token's user from the database. The JWT only carries the user
+// id; role and account status are always read fresh so that role changes and
+// deactivations take effect immediately.
+const loadUser = async (token) => {
+    const decoded = verifyToken(token);
+    if (!decoded || !decoded.id) return null;
+
+    const user = await User.findById(decoded.id).select('_id role isActive email name').lean();
+    if (!user || user.isActive === false) return null;
+
+    return {
+        id: user._id.toString(),
+        _id: user._id,
+        role: user.role,
+        isAdmin: user.role === 'admin',
+        email: user.email,
+        name: user.name
+    };
+};
 
 // Middleware to protect routes requiring authentication
 const protect = async (req, res, next) => {
     try {
-        // Get token from header
-        const authHeader = req.headers.authorization;
-        
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        const token = extractBearer(req);
+        if (!token) {
             return res.status(401).json({
                 success: false,
                 message: 'Authorization required. Please login.'
             });
         }
 
-        // Get token from Bearer token
-        const token = authHeader.split(' ')[1];
-
-        // Verify token
-        const decoded = verifyToken(token);
-        if (!decoded) {
+        const user = await loadUser(token);
+        if (!user) {
             return res.status(401).json({
                 success: false,
                 message: 'Invalid or expired token. Please login again.'
             });
         }
 
-        // Add user info to request
-        req.user = decoded;
+        req.user = user;
         next();
     } catch (error) {
         return res.status(500).json({
@@ -36,52 +56,41 @@ const protect = async (req, res, next) => {
     }
 };
 
-// Middleware to check if user has admin role
-const adminOnly = (req, res, next) => {
-    if (!req.user || !req.user.role === 'admin') {
-        return res.status(403).json({
+// Allow only users whose role is in `roles`. Admins are always allowed.
+const requireRole = (...roles) => (req, res, next) => {
+    if (!req.user) {
+        return res.status(401).json({
             success: false,
-            message: 'Access denied. Admin privileges required.'
+            message: 'Authorization required. Please login.'
         });
     }
-    next();
-};
-// Middleware to check if user has sales role
-const salesOnly = (req, res, next) => {
-    if (!req.user || !req.user.role === 'sales') {
-        return res.status(403).json({
-            success: false,
-            message: 'Access denied. Sales privileges required.'
-        });
+    if (req.user.role === 'admin' || roles.includes(req.user.role)) {
+        return next();
     }
-    next();
+    return res.status(403).json({
+        success: false,
+        message: `Access denied. ${roles.join(' or ')} privileges required.`
+    });
 };
 
+const adminOnly = requireRole('admin');
+const salesOnly = requireRole('sales');
 
 // Optional authentication middleware
 const optional = async (req, res, next) => {
     try {
-        const authHeader = req.headers.authorization;
-        
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            req.user = null;
-            return next();
-        }
-
-        const token = authHeader.split(' ')[1];
-        const decoded = verifyToken(token);
-        
-        req.user = decoded || null;
-        next();
+        const token = extractBearer(req);
+        req.user = token ? await loadUser(token) : null;
     } catch (error) {
         req.user = null;
-        next();
     }
+    next();
 };
 
 module.exports = {
     protect,
     adminOnly,
-    optional,
-    salesOnly
-}; 
+    salesOnly,
+    requireRole,
+    optional
+};

@@ -104,7 +104,6 @@ transactionSchema.post('save', async function(doc) {
 // Indexes for faster queries
 transactionSchema.index({ orderId: 1 });
 transactionSchema.index({ userId: 1 });
-transactionSchema.index({ transactionNumber: 1 }, { unique: true });
 transactionSchema.index({ status: 1 });
 transactionSchema.index({ createdAt: -1 });
 

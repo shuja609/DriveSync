@@ -37,8 +37,7 @@ exports.createInquiry = async (req, res) => {
         console.error('Error creating inquiry:', error);
         res.status(500).json({
             success: false,
-            message: 'Error submitting inquiry',
-            error: error.message
+            message: 'Error submitting inquiry'
         });
     }
 };
@@ -47,7 +46,7 @@ exports.createInquiry = async (req, res) => {
 exports.getUserInquiries = async (req, res) => {
     try {
         const inquiries = await Inquiry.find({ userId: req.user.id })
-            .populate('vehicleId', 'make model year images')
+            .populate('vehicleId', 'title brand model year media')
             .sort('-createdAt');
 
         res.json({
@@ -58,8 +57,7 @@ exports.getUserInquiries = async (req, res) => {
         console.error('Error fetching user inquiries:', error);
         res.status(500).json({
             success: false,
-            message: 'Error fetching inquiries',
-            error: error.message
+            message: 'Error fetching inquiries'
         });
     }
 };
@@ -108,8 +106,7 @@ exports.addResponse = async (req, res) => {
         console.error('Error adding response:', error);
         res.status(500).json({
             success: false,
-            message: 'Error adding response',
-            error: error.message
+            message: 'Error adding response'
         });
     }
 };
@@ -141,8 +138,7 @@ exports.updateStatus = async (req, res) => {
         console.error('Error updating inquiry:', error);
         res.status(500).json({
             success: false,
-            message: 'Error updating inquiry',
-            error: error.message
+            message: 'Error updating inquiry'
         });
     }
 };
@@ -159,7 +155,7 @@ exports.getAllInquiries = async (req, res) => {
 
         const inquiries = await Inquiry.find(query)
             .populate('userId', 'name email')
-            .populate('vehicleId', 'make model year images')
+            .populate('vehicleId', 'title brand model year media')
             .sort('-createdAt');
 
         res.json({
@@ -170,8 +166,7 @@ exports.getAllInquiries = async (req, res) => {
         console.error('Error fetching all inquiries:', error);
         res.status(500).json({
             success: false,
-            message: 'Error fetching inquiries',
-            error: error.message
+            message: 'Error fetching inquiries'
         });
     }
 }; 

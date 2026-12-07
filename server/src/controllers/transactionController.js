@@ -1,5 +1,6 @@
 const Transaction = require('../models/Transaction');
 const Order = require('../models/Order');
+const { pagination, str } = require('../utils/query');
 
 // Create a new transaction
 exports.createTransaction = async (req, res) => {
@@ -87,8 +88,7 @@ exports.createTransaction = async (req, res) => {
     } catch (error) {
         console.error('Error processing payment:', error);
         res.status(500).json({
-            message: 'Error processing payment',
-            error: error.message
+            message: 'Error processing payment'
         });
     }
 };
@@ -96,7 +96,9 @@ exports.createTransaction = async (req, res) => {
 // Get all transactions (admin)
 exports.getAllTransactions = async (req, res) => {
     try {
-        const { status, method, page = 1, limit = 10 } = req.query;
+        const status = str(req.query.status);
+        const method = str(req.query.method);
+        const { page, limit, skip } = pagination(req.query);
         const query = {};
 
         if (status) query.status = status;
@@ -112,7 +114,7 @@ exports.getAllTransactions = async (req, res) => {
                 }
             })
             .sort({ createdAt: -1 })
-            .skip((page - 1) * limit)
+            .skip(skip)
             .limit(limit);
 
         const total = await Transaction.countDocuments(query);
@@ -122,15 +124,14 @@ exports.getAllTransactions = async (req, res) => {
             data: transactions,
             pagination: {
                 total,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(total / limit)
             }
         });
     } catch (error) {
         console.error('Error getting transactions:', error);
         res.status(500).json({
-            message: 'Error getting transactions',
-            error: error.message
+            message: 'Error getting transactions'
         });
     }
 };
@@ -138,7 +139,7 @@ exports.getAllTransactions = async (req, res) => {
 // Get user's transactions
 exports.getUserTransactions = async (req, res) => {
     try {
-        const { page = 1, limit = 10 } = req.query;
+        const { page, limit, skip } = pagination(req.query);
         const query = { userId: req.user._id };
 
         const transactions = await Transaction.find(query)
@@ -150,7 +151,7 @@ exports.getUserTransactions = async (req, res) => {
                 }
             })
             .sort({ createdAt: -1 })
-            .skip((page - 1) * limit)
+            .skip(skip)
             .limit(limit);
 
         const total = await Transaction.countDocuments(query);
@@ -160,15 +161,14 @@ exports.getUserTransactions = async (req, res) => {
             data: transactions,
             pagination: {
                 total,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(total / limit)
             }
         });
     } catch (error) {
         console.error('Error getting user transactions:', error);
         res.status(500).json({
-            message: 'Error getting user transactions',
-            error: error.message
+            message: 'Error getting user transactions'
         });
     }
 };
@@ -202,8 +202,7 @@ exports.getTransactionById = async (req, res) => {
     } catch (error) {
         console.error('Error getting transaction:', error);
         res.status(500).json({
-            message: 'Error getting transaction',
-            error: error.message
+            message: 'Error getting transaction'
         });
     }
 };
