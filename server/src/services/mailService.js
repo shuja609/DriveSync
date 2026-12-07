@@ -4,7 +4,7 @@ const { sendMail, isConfigured } = require('../utils/mailer');
 // Without SMTP credentials, emails are not delivered. In development, print
 // action links so verification and password reset still work locally.
 const logDevLink = (label, url) => {
-    if (!isConfigured() && !['production', 'test'].includes(process.env.NODE_ENV)) {
+    if (!isConfigured() && (process.env.NODE_ENV || 'development') === 'development') {
         console.log(`[mail:dev] ${label}: ${url}`);
     }
 };
